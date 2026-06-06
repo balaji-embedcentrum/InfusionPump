@@ -1,0 +1,70 @@
+use functionset InfusionPumpFunctions
+use requirementset InfusionPumpSystemRequirements
+use block FluidSensors
+
+hdef requirementset FluidSensorsRequirements
+  name "Fluid Sensors Subsystem Requirements"
+  description """
+    Subsystem-level requirements for the FluidSensors subsystem, refining the infusion pump
+    system requirements for air-in-line detection, occlusion detection, and independent flow
+    monitoring. Allocated to the FluidSensors subsystem block. Further refined by IEC 60601
+    hardware requirements allocated to the individual sensor sub-blocks.
+    """
+  owner "Sensors Team"
+  safetylevel SIL-3
+  level subsystem
+  tags "fluid-sensors", "subsystem-requirements", "IEC-60601", "air-in-line", "occlusion"
+
+  def requirement SENS_REQ_001
+    name "Air-in-Line Detection Sensitivity"
+    description "The FluidSensors subsystem SHALL detect a single air bubble of >= 50 uL in the IV line and assert AirInLineStatus within 100 ms of detection."
+    rationale "Refines SYS_REQ_005; the 50 uL threshold and 100 ms response prevent clinically significant air embolism per ISO 14971 risk analysis."
+    verificationcriteria "Air-bubble injection tests at 50 uL, 75 uL, and 100 uL with logged AirInLineStatus assert time."
+    reqtype safety
+    status approved
+    safetylevel SIL-3
+    level subsystem
+    refinedfrom ref requirement SYS_REQ_005
+    implements ref function AirInLineDetection
+    allocatedto ref block FluidSensors
+
+  def requirement SENS_REQ_002
+    name "Ultrasonic Sensor Power-Up Self-Test"
+    description "The SENS_AirDetector SHALL perform a power-up self-test of the ultrasonic transducer pair and report a fault on failure before enabling infusion."
+    rationale "Detects sensor hardware faults before therapy begins, supporting the safe-state requirement SYS_REQ_010."
+    verificationcriteria "Self-test fault injection (open/shorted transducer) confirms infusion inhibit and alarm."
+    reqtype safety
+    status approved
+    safetylevel SIL-3
+    level subsystem
+    refinedfrom ref requirement SYS_REQ_005
+    implements ref function AirInLineDetection
+    allocatedto ref block FluidSensors
+
+  def requirement SENS_REQ_003
+    name "Occlusion Pressure Detection"
+    description "The FluidSensors subsystem SHALL detect an upstream or downstream occlusion when line pressure exceeds 525 mmHg and assert OcclusionStatus within the IEC 60601-2-24 occlusion response time."
+    rationale "Refines SYS_REQ_007; dual transducer measurement (upstream and downstream) provides detection for both infusion-line and patient-side occlusions."
+    verificationcriteria "Calibrated occlusion tests at 300 mmHg, 525 mmHg, and 775 mmHg confirm detection and alarm timing."
+    reqtype safety
+    status approved
+    safetylevel SIL-3
+    level subsystem
+    refinedfrom ref requirement SYS_REQ_007
+    implements ref function OcclusionDetection
+    allocatedto ref block FluidSensors
+
+  def requirement SENS_REQ_004
+    name "Independent Flow Sensor Accuracy"
+    description "When present, the SENS_FlowSensor SHALL measure actual flow rate within +/- 5% of the commanded rate across the full operating range (0.1 mL/h to 1200 mL/h)."
+    rationale "Refines SYS_REQ_005 and SYS_REQ_007; the independent flow channel cross-checks pump delivery for dose-error monitoring and free-flow detection."
+    verificationcriteria "Gravimetric delivery tests vs. flow sensor reading at minimum, mid, and maximum rates confirm accuracy within +/- 5%."
+    reqtype safety
+    status approved
+    safetylevel SIL-3
+    level subsystem
+    refinedfrom ref requirement SYS_REQ_005
+    refinedfrom ref requirement SYS_REQ_007
+    implements ref function FlowMonitoring
+    allocatedto ref block FluidSensors
+    when ref config c_FlowSensor

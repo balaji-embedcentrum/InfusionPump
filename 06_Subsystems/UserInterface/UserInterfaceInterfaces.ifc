@@ -1,0 +1,79 @@
+use configset InfusionPumpFeatures_Config
+
+hdef interfaceset UserInterfaceInterfaces
+  name "User Interface Internal Interfaces"
+  description """
+    Interfaces internal to the UserInterface subsystem: touch and key events from the hardware
+    input layer to the UI software, the rendered frame buffer from UI software to the display
+    controller, the alarm indicator state driven independently by the safety alarm path, and the
+    self-test result from the display hardware to the software layer.
+    """
+  owner "UI Team"
+  tags "ui", "internal-interfaces", "IEC-62366", "IEC-60601-1-8"
+  safetylevel SIL-2
+  allocatedto ref block UserInterface
+
+  def datatype TouchEventData
+    name "Touch Event Data"
+    description "Projected-capacitive touch point: X/Y pixel coordinates, contact area, event type (down/move/up), timestamp"
+    level subsystem
+
+  def datatype KeyEventData
+    name "Key Event Data"
+    description "Tactile hard-key event: key identifier (START/STOP/CONFIRM/SILENCE_ALARM), press/release state, debounced timestamp"
+    level subsystem
+
+  def datatype FrameBufferData
+    name "Frame Buffer Data"
+    description "RGBA pixel frame buffer for the display: width, height, stride, pointer to pixel data, dirty-region bitmask"
+    level subsystem
+
+  def datatype AlarmIndicatorState
+    name "Alarm Indicator State"
+    description "IEC 60601-1-8 indicator state: priority (high/medium/low/none), colour (red/yellow/cyan/off), flash-rate code"
+    level subsystem
+
+  def datatype DisplaySelfTestResult
+    name "Display Self-Test Result"
+    description "Hardware self-test result: display controller status, backlight driver status, touch controller status, pass/fail"
+    level subsystem
+
+  def signal TouchEventSignal
+    name "Touch Event Signal"
+    description "Raw capacitive touch events from the touch controller to the UI software input handler"
+    owner "UI Team"
+    level subsystem
+    requires ref datatype TouchEventData
+    safetylevel SIL-2
+
+  def signal KeyEventSignal
+    name "Key Event Signal"
+    description "Debounced hard-key events from the keypad driver to the UI software input handler"
+    owner "UI Team"
+    level subsystem
+    requires ref datatype KeyEventData
+    safetylevel SIL-2
+
+  def signal FrameBufferSignal
+    name "Frame Buffer Signal"
+    description "Rendered frame buffer from the UI software renderer to the display controller for output"
+    owner "UI Team"
+    level subsystem
+    requires ref datatype FrameBufferData
+    safetylevel SIL-2
+
+  def signal AlarmIndicatorSignal
+    name "Alarm Indicator Signal"
+    description "Alarm indicator state driven by the safety alarm path to the hardware indicator controller, independent of UI software"
+    owner "UI Team"
+    level subsystem
+    requires ref datatype AlarmIndicatorState
+    safetylevel SIL-2
+
+  def operation DisplaySelfTestOp
+    name "Display Hardware Self-Test"
+    description "Power-up self-test of the display panel, backlight, touch controller, and alarm indicator LEDs"
+    owner "UI Team"
+    level subsystem
+    requires ref datatype DisplaySelfTestResult
+    safetylevel SIL-2

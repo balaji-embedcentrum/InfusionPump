@@ -1,0 +1,22 @@
+use block SafetyMonitor
+use functionset SM_SoftwareFunctions
+
+hdef block SM_MonitorSoftware
+  name """Safety Monitor Software"""
+  description """
+    The software element of the independent SafetyMonitor subsystem, developed to IEC 62304
+    Class C. Runs on the dedicated monitor MCU of the SM_MonitorBoard. Contains three
+    software units: the dose-compare algorithm (SM_DoseCompareSW), the IEC 60601-1-8 alarm
+    state machine (SM_AlarmMgrSW), and the watchdog-kick / self-test task (SM_SafeStateSW).
+    Entirely independent of PumpController software: separate source tree, separate RTOS
+    instance, separate executable image.
+  """
+  owner """Safety Software Team"""
+  level module
+  safetylevel SIL-4
+  blocktype component
+  tags "software", "safety-monitor", "IEC-62304-Class-C", "independent-channel"
+  decomposedfrom ref block SafetyMonitor
+  implements ref function SM_DoseCompareSW
+  implements ref function SM_AlarmMgrSW
+  implements ref function SM_SafeStateSW

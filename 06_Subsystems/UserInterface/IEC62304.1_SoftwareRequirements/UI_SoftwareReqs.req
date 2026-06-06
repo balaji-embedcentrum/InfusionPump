@@ -1,0 +1,64 @@
+use requirementset UserInterfaceRequirements
+use functionset InfusionPumpFunctions
+use block UI_Software
+
+hdef requirementset UI_SoftwareReqs
+  name "User Interface Software Requirements (IEC 62304)"
+  description """
+    Software requirements for the UI subsystem, refining the UserInterfaceRequirements per
+    IEC 62304 Class C. Covers the input event handler, the confirmation state machine, and the
+    display rendering engine. Allocated to the UI_Software block.
+    """
+  owner "UI Software Team"
+  safetylevel SIL-2
+  level module
+  tags "ui", "software-requirements", "IEC-62304-Class-C", "IEC-62366"
+
+  def requirement UI_SWREQ_001
+    name "Input Event Processing"
+    description """The UI software SHALL receive touch events and key events from the hardware
+drivers, debounce and validate each event, and dispatch it to the active screen handler within
+100 ms of event generation, discarding malformed or out-of-range touch coordinates."""
+    rationale "Realizes UI_REQ_001 in software; bounded latency and input validation reduce use errors per IEC 62366-1."
+    verificationcriteria "Unit tests of event dispatch latency at 100 % branch coverage; boundary-value tests for coordinate validation."
+    reqtype software
+    status approved
+    safetylevel SIL-2
+    level module
+    refinedfrom ref requirement UI_REQ_001
+    implements ref function UserInputHandling
+    allocatedto ref block UI_Software
+
+  def requirement UI_SWREQ_002
+    name "Two-Step Confirmation State Machine"
+    description """The UI software SHALL implement a confirmation state machine that, for every
+safety-critical parameter (dose rate, VTBI, drug name, patient weight), transitions to a
+Review state displaying the entered value and only emits the UserInput signal after the
+operator presses the physical CONFIRM key; pressing any other key in Review state SHALL cancel
+the entry and return to the Edit state."""
+    rationale "Realizes UI_REQ_002; the explicit state machine is verifiable by model-based testing and ensures no confirmation bypass path exists."
+    verificationcriteria "State-machine coverage test at 100 % state and transition coverage; fault injection confirms no UserInput emission without CONFIRM key event."
+    reqtype software
+    status approved
+    safetylevel SIL-2
+    level module
+    refinedfrom ref requirement UI_REQ_002
+    implements ref function UserInputHandling
+    allocatedto ref block UI_Software
+
+  def requirement UI_SWREQ_003
+    name "Display Rendering and Status Update"
+    description """The UI software SHALL render the infusion status screen (rate, volume infused,
+VTBI, drug name, mode) into the frame buffer and push it to the display controller at a
+minimum refresh rate of 1 Hz, and SHALL render IEC 60601-1-8 alarm overlays within 500 ms of
+receiving an alarm condition on the PumpStatus signal."""
+    rationale "Realizes UI_REQ_003 and UI_REQ_004 in software; 1 Hz minimum ensures situational awareness; 500 ms alarm render time supports IEC 60601-1-8 annunciation latency."
+    verificationcriteria "Automated timing test of status refresh rate and alarm render latency under worst-case CPU load; display output verified against IEC 60601-1-8 colour/flash patterns."
+    reqtype software
+    status approved
+    safetylevel SIL-2
+    level module
+    refinedfrom ref requirement UI_REQ_003
+    refinedfrom ref requirement UI_REQ_004
+    implements ref function DisplayManagement
+    allocatedto ref block UI_Software

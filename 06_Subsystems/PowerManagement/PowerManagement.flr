@@ -1,0 +1,69 @@
+use functionset InfusionPumpFunctions
+use requirementset PowerManagementRequirements
+use failureset InfusionPumpSystemFailures
+use block PowerManagement
+use testset InfusionPumpSystemTests
+
+hdef failureset PowerManagementFailures
+  name "Power Management FMEA"
+  description """
+    FMEA for the power management subsystem. Covers mains power loss, battery fault, and
+    regulated-rail failure, and their propagation to the system-level under-infusion condition.
+    Developed under ISO 14971 with IEC 60601-1 single-fault considerations.
+    """
+  owner "Reliability Engineering Team"
+  safetylevel SIL-2
+  level subsystem
+  timingreference ms
+  occursin ref block PowerManagement
+  propagateto ref failureset InfusionPumpSystemFailures
+  tags "FMEA", "power", "IEC-60601-1", "battery"
+
+  def failuremode FM_PWR_PowerLoss
+    name "Mains Power Loss"
+    description """
+      Loss of mains AC input without successful transfer to battery backup, resulting in loss of
+      regulated DC rails and cessation of pump operation.
+    """
+    owner "Reliability Engineering"
+    failurerate 5.0e-6
+    severity 7
+    occurrence 3
+    detectability 2
+    actionpriority high
+    safetylevel SIL-2
+    faultdetectiontime 20
+    faulttolerancetime 500
+    propagationdelay 20
+    recoverytime 0
+    effects ref failuremode FM_SYS_Underinfusion within 500
+    detectedby ref function PowerSupplyManagement within 20
+    mitigatedby ref function AlarmManagement within 2000
+    testedby ref testcase TC_SYS_008
+    derivedfrom ref requirement PWR_REQ_002
+    allocatedto ref block PowerManagement
+
+  def failuremode FM_PWR_BatteryFault
+    name "Battery Fault"
+    description """
+      Internal Li-ion battery failure (cell degradation, BMS fault, over-temperature) that
+      prevents the battery from supplying power on mains loss, reducing available backup runtime
+      to zero.
+    """
+    owner "Reliability Engineering"
+    failurerate 2.0e-6
+    severity 6
+    occurrence 2
+    detectability 3
+    actionpriority medium
+    safetylevel SIL-2
+    faultdetectiontime 1000
+    faulttolerancetime 5000
+    propagationdelay 500
+    recoverytime 0
+    effects ref failuremode FM_SYS_Underinfusion within 500
+    detectedby ref function PowerSupplyManagement within 1000
+    mitigatedby ref function AlarmManagement within 2000
+    testedby ref testcase TC_SYS_008
+    derivedfrom ref requirement PWR_REQ_004
+    allocatedto ref block PowerManagement

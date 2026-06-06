@@ -1,0 +1,99 @@
+use block PumpMechanism
+use interfaceset PumpMechanismInterfaces
+
+hdef block MECH_AntiFreeFlow
+  name """Anti-Free-Flow Mechanism"""
+  description """
+    The passive electromechanical anti-free-flow (AFF) sub-block. A stainless-steel compression
+    spring nominally pre-loaded to 8 N forces a PTFE-faced clamp arm against the
+    administration-set tubing channel, occluding it completely in the default (rest) state. A
+    motor-driven cam follower (integrated with the pump-assembly stepper cam shaft) pushes the
+    clamp arm open only when the set-holder door is closed and the pump is actively driving the
+    set — linking the clamp state mechanically to the pumping action rather than to any
+    electrical command. A microswitch on the clamp arm provides the ClampStateSignal discrete
+    feedback (open/closed) to the PumpController for software monitoring and alarm. Because the
+    spring closes the clamp by default, any power loss, motor fault, or door opening results in
+    immediate passive occlusion of the fluid path — the intrinsically safe architecture per
+    ISO 14971 SO03.
+  """
+  owner """Mechanical Engineering Team"""
+  level component
+  safetylevel SIL-3
+  blocktype component
+  tags "anti-free-flow", "clamp", "passive-safety", "spring-loaded", "hardware"
+  provides ref signal ClampStateSignal
+  decomposedfrom ref block PumpMechanism
+
+  def characteristic ClampSpringRate
+    name """AFF Clamp Spring Rate"""
+    description """
+      Stiffness of the AFF compression spring. Combined with the design pre-load travel,
+      determines the closing force transmitted to the tubing in the passive (safe) state.
+    """
+    chartype critical
+    unit """N/mm"""
+    nominalvalue """2.5"""
+    upperlimit """3.5"""
+    lowerlimit """1.8"""
+    tolerance """0.1"""
+    controlmethod """Spring rate measurement on calibrated compression test stand"""
+    measuringequipment """Calibrated load-displacement test stand (0.1 N, 0.01 mm resolution)"""
+    samplingplan """100% incoming inspection of spring lots (AQL 1.0)"""
+    inspectionfrequency """Every spring lot"""
+    documentreference """IP-MECH-AFF-001"""
+
+  def characteristic ClampOcclusionPressure
+    name """Clamp Tubing Occlusion Pressure"""
+    description """
+      Maximum static back-pressure the closed AFF clamp can withstand without measurable
+      leakage past the tubing, confirming full occlusion against worst-case gravity head.
+    """
+    chartype critical
+    unit """mmHg"""
+    nominalvalue """200.0"""
+    upperlimit """400.0"""
+    lowerlimit """110.0"""
+    tolerance """10.0"""
+    controlmethod """Hydraulic leak test: apply calibrated static head to clamped tubing; measure leakage flow for 60 s"""
+    measuringequipment """Calibrated pressure source + precision flow meter (0.01 mL/h resolution)"""
+    samplingplan """Type test + batch acceptance"""
+    inspectionfrequency """Design validation + each production batch"""
+    documentreference """IP-MECH-AFF-002"""
+
+  def characteristic ClampActuationTime
+    name """Clamp Closing Time on Set Release"""
+    description """
+      Time from mechanical release of the cam follower (door open or set removed) to full
+      tubing occlusion verified by zero flow. This is the window during which free flow
+      can occur; must be less than 300 ms per MECH_HWREQ_004.
+    """
+    chartype critical
+    unit """ms"""
+    nominalvalue """120.0"""
+    upperlimit """300.0"""
+    lowerlimit """40.0"""
+    tolerance """20.0"""
+    controlmethod """High-speed camera (500 fps) timing of arm travel + flow-stop confirmation on test rig"""
+    measuringequipment """High-speed camera + calibrated flow sensor (response < 10 ms)"""
+    samplingplan """Type test + batch sample"""
+    inspectionfrequency """Design validation + each production batch"""
+    documentreference """IP-MECH-AFF-003"""
+
+  def characteristic SwitchDebounceTime
+    name """Clamp Position Switch Debounce Time"""
+    description """
+      Electrical debounce time applied to the microswitch output that drives ClampStateSignal,
+      ensuring no spurious open/closed transitions are reported to the PumpController during
+      clamp actuation.
+    """
+    chartype significant
+    unit """ms"""
+    nominalvalue """5.0"""
+    upperlimit """20.0"""
+    lowerlimit """1.0"""
+    tolerance """1.0"""
+    controlmethod """Oscilloscope measurement of switch waveform before and after debounce filter"""
+    measuringequipment """Digital oscilloscope"""
+    samplingplan """Type test"""
+    inspectionfrequency """Design validation"""
+    documentreference """IP-MECH-AFF-004"""

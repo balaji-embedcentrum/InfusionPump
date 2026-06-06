@@ -1,0 +1,77 @@
+use featureset InfusionPumpFeatures
+use variantset SyringePump_ICU
+
+hdef configset InfusionPumpFeatures_Config
+  name "Infusion Pump Configuration Set"
+  description "Auto-generated configuration from SyringePump_ICU.vml variant model selections"
+  owner "Product Engineering"
+  generatedfrom ref variantset SyringePump_ICU
+  generatedat "2026-06-06T13:00:00.000Z"
+  tags "variant", "config", "auto-generated", "icu"
+
+  def config c_CoreFunctions 1
+    basedon ref feature CoreFunctions
+  def config c_InfusionDelivery 1
+    basedon ref feature InfusionDelivery
+  def config c_PumpingMechanism 1
+    basedon ref feature PumpingMechanism
+  def config c_PumpType 1
+    basedon ref feature PumpType
+  def config c_PeristalticPump 0
+    basedon ref feature PeristalticPump
+  def config c_SyringePump 1
+    basedon ref feature SyringePump
+  def config c_FluidMonitoring 1
+    basedon ref feature FluidMonitoring
+  def config c_AirInLineSensor 1
+    basedon ref feature AirInLineSensor
+  def config c_OcclusionSensor 1
+    basedon ref feature OcclusionSensor
+  def config c_FlowSensor 1
+    basedon ref feature FlowSensor
+  def config c_SafetySystem 1
+    basedon ref feature SafetySystem
+  def config c_DoseErrorReduction 1
+    basedon ref feature DoseErrorReduction
+  def config c_IndependentDoseMonitor 1
+    basedon ref feature IndependentDoseMonitor
+  def config c_AlarmSystem 1
+    basedon ref feature AlarmSystem
+  def config c_FreeFlowProtection 1
+    basedon ref feature FreeFlowProtection
+  def config c_ClinicianUI 1
+    basedon ref feature ClinicianUI
+  def config c_DeliveryModes 1
+    basedon ref feature DeliveryModes
+  def config c_ContinuousMode 1
+    basedon ref feature ContinuousMode
+  def config c_BolusMode 1
+    basedon ref feature BolusMode
+  def config c_IntermittentMode 0
+    basedon ref feature IntermittentMode
+  def config c_DeviceClass 1
+    basedon ref feature DeviceClass
+  def config c_SafetyClass 1
+    basedon ref feature SafetyClass
+  def config c_ClassC 1
+    basedon ref feature ClassC
+  def config c_ClassB 0
+    basedon ref feature ClassB
+  def config c_Connectivity 1
+    basedon ref feature Connectivity
+  def config c_WiFiConnectivity 1
+    basedon ref feature WiFiConnectivity
+  def config c_EHRIntegration 1
+    basedon ref feature EHRIntegration
+  def config c_AutoProgramming 1
+    basedon ref feature AutoProgramming
+  def config c_Power 1
+    basedon ref feature Power
+  def config c_MainsPower 1
+    basedon ref feature MainsPower
+  def config c_BatteryBackup 1
+    basedon ref feature BatteryBackup
+
+// This file was auto-generated from SyringePump_ICU.vml
+// Configuration values: 1 = enabled, 0 = disabled
+// Do not edit manually - regenerate from variant model instead

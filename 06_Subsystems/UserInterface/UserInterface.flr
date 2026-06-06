@@ -1,0 +1,66 @@
+use functionset InfusionPumpFunctions
+use requirementset UserInterfaceRequirements
+use failureset InfusionPumpSystemFailures
+use block UserInterface
+use testset InfusionPumpSystemTests
+
+hdef failureset UserInterfaceFailures
+  name "User Interface FMEA"
+  description """
+    FMEA for the UserInterface subsystem. Covers input errors (incorrect or unconfirmed
+    programming data reaching the control channel) and display faults (loss of status or alarm
+    annunciation), and their propagation to the system-level over-infusion condition.
+    """
+  owner "Reliability Engineering Team"
+  safetylevel SIL-2
+  level subsystem
+  timingreference ms
+  occursin ref block UserInterface
+  propagateto ref failureset InfusionPumpSystemFailures
+  tags "FMEA", "ui", "IEC-62366", "use-error"
+
+  def failuremode FM_UI_InputError
+    name "User Input Error"
+    description """UI software transmits an incorrectly programmed value (dose rate, VTBI, drug
+selection) as the UserInput signal, either because confirmation logic failed or because a
+miskeyed value was not caught by the two-step confirmation path."""
+    owner "Reliability Engineering"
+    failurerate 2.5e-6
+    severity 10
+    occurrence 3
+    detectability 4
+    actionpriority high
+    safetylevel SIL-2
+    faultdetectiontime 200
+    faulttolerancetime 1000
+    propagationdelay 100
+    recoverytime 0
+    effects ref failuremode FM_SYS_Overinfusion within 100
+    detectedby ref function DoseErrorMonitoring within 200
+    mitigatedby ref function SafeStateControl within 800
+    testedby ref testcase TC_SYS_002
+    derivedfrom ref requirement UI_REQ_002
+    allocatedto ref block UserInterface
+
+  def failuremode FM_UI_DisplayFault
+    name "Display Fault"
+    description """Display panel, backlight, or UI renderer fails, causing loss or corruption of
+the infusion status display or the IEC 60601-1-8 visual alarm annunciation, preventing the
+clinician from detecting an ongoing over-infusion condition."""
+    owner "Reliability Engineering"
+    failurerate 1.5e-6
+    severity 10
+    occurrence 2
+    detectability 3
+    actionpriority high
+    safetylevel SIL-2
+    faultdetectiontime 200
+    faulttolerancetime 1000
+    propagationdelay 100
+    recoverytime 0
+    effects ref failuremode FM_SYS_Overinfusion within 100
+    detectedby ref function DoseErrorMonitoring within 200
+    mitigatedby ref function SafeStateControl within 800
+    testedby ref testcase TC_SYS_002
+    derivedfrom ref requirement UI_REQ_004
+    allocatedto ref block UserInterface

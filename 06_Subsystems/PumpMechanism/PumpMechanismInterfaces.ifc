@@ -1,0 +1,67 @@
+use block PumpMechanism
+
+hdef interfaceset PumpMechanismInterfaces
+  name "Pump Mechanism Internal Interfaces"
+  description """
+    Internal electromechanical interfaces of the PumpMechanism subsystem: motor phase drive
+    lines from the drive circuit to the stepper motor, quadrature encoder feedback from the
+    motor shaft, and the clamp-state discrete signal from the anti-free-flow mechanism. These
+    signals are internal to the PumpMechanism subsystem and not exposed at the subsystem
+    boundary.
+    """
+  owner "Mechanical Engineering Team"
+  tags "pump-mechanism", "internal-interfaces", "electromechanical"
+  safetylevel SIL-3
+  allocatedto ref block PumpMechanism
+
+  def datatype MotorPhaseData
+    name "Motor Phase Drive Data"
+    description "Four-phase stepper excitation word: step index, direction bit, and micro-step current level per phase (A+, A-, B+, B-)"
+    level subsystem
+
+  def datatype EncoderData
+    name "Encoder Feedback Data"
+    description "Quadrature encoder pulse count and direction flag accumulated since last sample; represents angular displacement of the motor shaft"
+    level subsystem
+
+  def datatype ClampStateData
+    name "Clamp State Data"
+    description "Boolean flag indicating AFF clamp position: TRUE = closed/occluded (safe), FALSE = open/loaded"
+    level subsystem
+
+  def datatype DisplacementData
+    name "Mechanism Displacement Data"
+    description "Computed linear displacement (mm) of the pumping element (finger/cam travel or plunger advance) derived from encoder count and gear ratio"
+    level subsystem
+
+  def signal MotorPhaseSignal
+    name "Motor Phase Drive Signal"
+    description "Internal four-phase stepper drive excitation from the motor drive circuit to the stepper motor windings"
+    owner "Mechanical Engineering Team"
+    level subsystem
+    requires ref datatype MotorPhaseData
+    safetylevel SIL-3
+
+  def signal EncoderSignal
+    name "Encoder Feedback Signal"
+    description "Quadrature A/B pulse train from the optical encoder on the motor shaft to the drive circuit for position tracking"
+    owner "Mechanical Engineering Team"
+    level subsystem
+    requires ref datatype EncoderData
+    safetylevel SIL-3
+
+  def signal ClampStateSignal
+    name "AFF Clamp State Signal"
+    description "Discrete signal from the clamp position switch reporting whether the anti-free-flow clamp is in the closed (occluded) or open (loaded) state"
+    owner "Mechanical Engineering Team"
+    level subsystem
+    requires ref datatype ClampStateData
+    safetylevel SIL-3
+
+  def signal MechanismDisplacementSignal
+    name "Mechanism Displacement Signal"
+    description "Computed pumping-element linear displacement used internally to derive the DeliveredVolume system signal from the stroke-volume calibration constant"
+    owner "Mechanical Engineering Team"
+    level subsystem
+    requires ref datatype DisplacementData
+    safetylevel SIL-3

@@ -1,0 +1,65 @@
+use configset InfusionPumpFeatures_Config
+
+hdef interfaceset PowerManagementInterfaces
+  name "Power Management Internal Interfaces"
+  description """
+    Interfaces internal to the power management subsystem: mains AC input, battery interface,
+    regulated DC rail status, and the power-management control/monitoring operation. These
+    signals and operations flow between the PWR_SupplyBoard hardware and the rest of the pump.
+    """
+  owner "Power Hardware Team"
+  tags "power", "internal-interfaces", "hardware"
+  safetylevel SIL-2
+  allocatedto ref block PowerManagement
+
+  def datatype MainsInputData
+    name "Mains Input Data"
+    description "Mains presence flag, input voltage (V AC), and frequency (Hz)"
+    level subsystem
+
+  def datatype BatteryData
+    name "Battery Data"
+    description "Battery state-of-charge (%), cell voltage (V), charge current (mA), temperature (°C), and health status flag"
+    level subsystem
+
+  def datatype RailStatusData
+    name "DC Rail Status Data"
+    description "Composite: voltage and in-tolerance flag for each regulated DC output rail (5 V, 12 V, 3.3 V logic)"
+    level subsystem
+
+  def datatype PowerEventData
+    name "Power Event Data"
+    description "Power event code: mains-present, mains-loss, battery-low, battery-critical, battery-fault, over-voltage, over-current"
+    level subsystem
+
+  def signal MainsInputStatus
+    name "Mains Input Status"
+    description "Real-time mains presence and voltage/frequency measurement from the supply board to power management logic"
+    owner "Power Hardware Team"
+    level subsystem
+    requires ref datatype MainsInputData
+    safetylevel SIL-2
+
+  def signal BatteryStatus
+    name "Battery Status"
+    description "Battery state-of-charge, voltage, temperature, and health reported by the gas-gauge IC"
+    owner "Power Hardware Team"
+    level subsystem
+    requires ref datatype BatteryData
+    safetylevel SIL-2
+
+  def signal DCRailStatus
+    name "DC Rail Status"
+    description "Regulated DC output rail voltage and in-tolerance flags to subsystem consumers"
+    owner "Power Hardware Team"
+    level subsystem
+    requires ref datatype RailStatusData
+    safetylevel SIL-2
+
+  def operation PowerManagementControl
+    name "Power Management Control"
+    description "Monitors mains and battery state, commands charge/discharge mode, and asserts power events to the alarm subsystem"
+    owner "Power Hardware Team"
+    level subsystem
+    requires ref datatype PowerEventData
+    safetylevel SIL-2

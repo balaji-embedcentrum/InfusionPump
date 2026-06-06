@@ -1,0 +1,83 @@
+use featureset InfusionPumpFeatures
+use functionset InfusionPumpFunctions
+use block InfusionPump
+use block PumpController
+use block SafetyMonitor
+use block FluidSensors
+use block PumpMechanism
+use block UserInterface
+use block Communication
+use block PowerManagement
+
+hdef itemdefinition InfusionPumpIntendedUse
+  name "Infusion Pump Intended Use / Item Definition"
+  description """
+    Intended-use and item definition for the infusion pump per ISO 14971 / IEC 62304. The item
+    is the pump device that delivers fluid/medication at a controlled rate to a patient under
+    clinician programming, with fluid monitoring, independent dose monitoring, and alarms. The
+    administration set, fluid/drug, and patient are the external context.
+    """
+  owner "Risk Management Lead"
+  tags "ISO-14971", "intended-use", "item-definition", "Class-C"
+  iso26262part "ISO 14971 / IEC 62304 Item Definition"
+  safetylevel SIL-3
+
+  def boundary DeviceBoundary
+    name "Device Boundary"
+    description "Electrical/electronic/electromechanical boundary of the pump"
+    includes ref block InfusionPump
+    includes ref block PumpController
+    includes ref block SafetyMonitor
+    includes ref block FluidSensors
+    includes ref block PumpMechanism
+    includes ref block UserInterface
+    includes ref block Communication
+    includes ref block PowerManagement
+
+    def boundary ControlBoundary
+      name "Control/Monitor Boundary"
+      description "Controller, independent safety monitor, sensors, UI, and communication"
+      includes ref block PumpController
+      includes ref block SafetyMonitor
+      includes ref block FluidSensors
+      includes ref block UserInterface
+      includes ref block Communication
+
+    def boundary DeliveryBoundary
+      name "Delivery/Power Boundary"
+      description "Pumping mechanism and power"
+      includes ref block PumpMechanism
+      includes ref block PowerManagement
+
+  def operatingmode Infusing
+    name "Infusing"
+    description "Active delivery to the patient"
+    conditions "Valid program, set loaded, no active critical alarm"
+    safetylevel SIL-3
+
+  def operatingmode Programming
+    name "Programming"
+    description "Clinician programming/confirming the infusion"
+    conditions "Idle, drug library available"
+    safetylevel SIL-3
+
+  def operatingmode AlarmMode
+    name "Alarm"
+    description "Active alarm condition awaiting response or auto safe-stop"
+    conditions "Air/occlusion/dose/technical alarm active"
+    safetylevel SIL-3
+
+  def operatingmode SafeStop
+    name "Safe Stop"
+    description "Infusion stopped on a safety fault"
+    conditions "Critical alarm or detected fault"
+    safetylevel SIL-3
+
+  def operatingmode BatteryOperation
+    name "Battery Operation"
+    description "Operating on internal battery during transport / mains loss"
+    conditions "Mains unavailable, battery charged"
+    safetylevel SIL-2
+
+  itemscope ref function InfusionControl
+  itemscope ref feature CoreFunctions

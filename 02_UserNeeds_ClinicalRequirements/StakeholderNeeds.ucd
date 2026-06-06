@@ -1,0 +1,66 @@
+use functionset InfusionPumpFunctions
+
+hdef usecaseset StakeholderNeeds
+  name "Infusion Pump Stakeholder Needs and Actors"
+  description """
+    Stakeholder context for the infusion pump: the actors that interact with it and their
+    high-level needs. Use-specification/actor view; detailed operational use cases are in the
+    system-architecture use-case diagram.
+    """
+  owner "Clinical Affairs"
+  tags "stakeholder", "actors", "use-specification"
+
+  def actor Clinician
+    name "Clinician (Nurse)"
+    description "Programs, starts, monitors, and responds to alarms on the pump"
+    actortype primary
+
+  def actor Patient
+    name "Patient"
+    description "Receives the infusion; protected from over/under-infusion, air, and free-flow"
+    actortype secondary
+
+  def actor Pharmacist
+    name "Pharmacist"
+    description "Maintains the drug library and dose limits"
+    actortype secondary
+
+  def actor BiomedEngineer
+    name "Biomedical Engineer"
+    description "Maintains, configures, and services the pump"
+    actortype primary
+
+  def usecase ProgramInfusion
+    name "Program Infusion"
+    description "Clinician programs the prescribed dose within drug-library limits"
+    from ref actor Clinician
+    to ref function DoseRateCalculation
+    connection associated
+
+  def usecase MonitorAndRespond
+    name "Monitor and Respond to Alarms"
+    description "Clinician monitors status and responds to prioritized alarms"
+    from ref actor Clinician
+    to ref function AlarmManagement
+    connection associated
+
+  def usecase MaintainDrugLibrary
+    name "Maintain Drug Library"
+    description "Pharmacist maintains the drug library and dose limits"
+    from ref actor Pharmacist
+    to ref function DrugLibraryManagement
+    connection associated
+
+  def usecase ReceiveSafeTherapy
+    name "Receive Safe Therapy"
+    description "Patient is protected by the independent dose monitor and safe-state control"
+    from ref actor Patient
+    to ref function DoseErrorMonitoring
+    connection associated
+
+  def usecase ServicePump
+    name "Service the Pump"
+    description "Biomedical engineer configures and services the device"
+    from ref actor BiomedEngineer
+    to ref function PowerSupplyManagement
+    connection associated

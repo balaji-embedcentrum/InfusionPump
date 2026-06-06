@@ -1,0 +1,68 @@
+use functionset InfusionPumpFunctions
+use requirementset InfusionPumpSystemRequirements
+use block PumpMechanism
+
+hdef requirementset PumpMechanismRequirements
+  name "Pump Mechanism Subsystem Requirements"
+  description """
+    Subsystem-level requirements for the PumpMechanism, refining the infusion pump system
+    requirements that govern controlled fluid actuation and passive anti-free-flow protection.
+    Allocated to the PumpMechanism block; further refined by IEC 60601-1 hardware requirements
+    allocated to the MECH_PumpAssembly and MECH_AntiFreeFlow sub-blocks.
+    """
+  owner "Mechanical Engineering Team"
+  safetylevel SIL-3
+  level subsystem
+  tags "pump-mechanism", "subsystem-requirements", "anti-free-flow", "IEC-62304-Class-C"
+
+  def requirement MECH_REQ_001
+    name "Controlled Fluid Actuation"
+    description "The pump mechanism SHALL convert motor commands to fluid displacement within the programmed volumetric accuracy (<=+/-5 % of programmed volume) over the full flow-rate range."
+    rationale "Refines programmable flow-rate delivery; the mechanism is the primary delivery element that must track motor commands faithfully."
+    verificationcriteria "Gravimetric trumpet-curve test per IEC 60601-2-24 across the full rate range; all measurements within +/-5%."
+    reqtype functional
+    status approved
+    safetylevel SIL-3
+    level subsystem
+    refinedfrom ref requirement SYS_REQ_001
+    implements ref function PumpActuation
+    allocatedto ref block PumpMechanism
+
+  def requirement MECH_REQ_002
+    name "Position and Volume Feedback"
+    description "The pump mechanism SHALL provide stepper-motor position and cumulative delivered volume signals, accurate to within +/-1% of actual displacement, for use by the PumpController closed-loop algorithm and the independent dose monitor."
+    rationale "Refines delivery-accuracy; encoder feedback closes the volumetric control loop and enables independent dose-error monitoring."
+    verificationcriteria "Encoder accuracy bench test: compare reported position and computed volume against a precision reference encoder and gravimetric measurement across at least five flow rates."
+    reqtype functional
+    status approved
+    safetylevel SIL-3
+    level subsystem
+    refinedfrom ref requirement SYS_REQ_001
+    implements ref function PumpActuation
+    allocatedto ref block PumpMechanism
+
+  def requirement MECH_REQ_003
+    name "Passive Anti-Free-Flow Clamp Default State"
+    description "The anti-free-flow clamp SHALL default to the closed (occluded) state by spring force in the absence of any mechanical actuation, ensuring that removal or non-loading of the administration set cannot result in gravity-driven free flow."
+    rationale "Refines free-flow protection; a passive fail-safe clamp provides free-flow prevention independent of electronics, software, or power — the safest achievable architecture per ISO 14971."
+    verificationcriteria "Set-removal test: confirm tubing fully occluded within 300 ms of set release at line pressures up to 775 mmHg; repeat 500 cycles to verify spring fatigue compliance."
+    reqtype safety
+    status approved
+    safetylevel SIL-3
+    level subsystem
+    refinedfrom ref requirement SYS_REQ_006
+    implements ref function FreeFlowPrevention
+    allocatedto ref block PumpMechanism
+
+  def requirement MECH_REQ_004
+    name "Anti-Free-Flow Clamp Occlusion Integrity"
+    description "When closed, the anti-free-flow clamp SHALL occlude the administration-set tubing against a minimum static head of 1.5 m H2O (approx. 110 mmHg) without leakage exceeding 0.1 mL/h."
+    rationale "Refines free-flow protection; the clamp must resist realistic IV bag gravitational head to prevent clinically significant bolus delivery."
+    verificationcriteria "Hydraulic leak test: apply 1.5 m H2O static head to clamped tubing; measure leakage for 60 s; must be <= 0.1 mL/h. Repeat on three tubing lot samples."
+    reqtype safety
+    status approved
+    safetylevel SIL-3
+    level subsystem
+    refinedfrom ref requirement SYS_REQ_006
+    implements ref function FreeFlowPrevention
+    allocatedto ref block PumpMechanism

@@ -1,0 +1,54 @@
+use requirementset CommunicationRequirements
+use block COM_Software
+use configset InfusionPumpFeatures_Config
+
+hdef requirementset COM_SoftwareReqs
+  name "Communication Software Requirements (IEC 62304)"
+  description """
+    Software requirements for the Communication subsystem, refining the CommunicationRequirements
+    at IEC 62304 Class C. Covers drug-library management software, cryptographic signature
+    verification, dose-limit enforcement, and (variant-gated) network protocol and HL7
+    auto-programming software. Allocated to the COM_Software block.
+    """
+  owner "Clinical Software Team"
+  safetylevel SIL-3
+  level module
+  tags "communication", "software-requirements", "IEC-62304-Class-C", "drug-library", "DERS"
+
+  def requirement COM_SWREQ_001
+    name "Drug Library Dose-Limit Enforcement Software"
+    description "The software SHALL implement hard-limit rejection and soft-limit alert logic, accessing only the currently active and signature-verified library instance, and SHALL clamp the DoseLimits output signal to the verified hard limits."
+    rationale "Realizes dose-limit enforcement in software; directly prevents over-dose programming."
+    verificationcriteria "Unit tests of limit-check logic at nominal, soft-limit boundary, hard-limit boundary, and out-of-range values; MC/DC coverage >= 100%."
+    reqtype software
+    status approved
+    safetylevel SIL-3
+    level module
+    refinedfrom ref requirement COM_REQ_001
+    refinedfrom ref requirement COM_REQ_002
+    allocatedto ref block COM_Software
+
+  def requirement COM_SWREQ_002
+    name "Library Signature Verification Software"
+    description "The software SHALL verify the RSA-2048 signature of any received library package against the provisioned trust-anchor public key before loading it into the active library store; a failed verification SHALL discard the package and raise a fault."
+    rationale "Realizes cryptographic integrity check; prevents corrupted or unauthorized library activation."
+    verificationcriteria "Unit tests with valid signature, corrupted payload, wrong key, and expired manifest; verify only valid packages activate."
+    reqtype software
+    status approved
+    safetylevel SIL-3
+    level module
+    refinedfrom ref requirement COM_REQ_003
+    allocatedto ref block COM_Software
+
+  def requirement COM_SWREQ_003
+    name "HL7 / FHIR Order Parsing and Validation Software"
+    description "The software SHALL parse received HL7 v2 ORM or FHIR MedicationRequest messages, extract the required fields into an AutoProgramMessage, validate all dose fields against the active drug library limits, and present only validated orders for clinician confirmation; malformed or out-of-limit messages SHALL be discarded with a log entry and alert."
+    rationale "Realizes auto-programming workflow while maintaining the hard-limit barrier."
+    verificationcriteria "Integration tests with valid, malformed, out-of-limit, and missing-field HL7/FHIR messages; confirm routing and alert behavior."
+    reqtype software
+    status approved
+    safetylevel SIL-2
+    level module
+    refinedfrom ref requirement COM_REQ_005
+    allocatedto ref block COM_Software
+    when ref config c_Connectivity

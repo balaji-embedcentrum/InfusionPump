@@ -1,0 +1,75 @@
+use agentset InfusionPumpAgents
+
+hdef sprint InfusionPumpSprintPlan
+  name "Infusion Pump MBSE — Sprint Plan (Summary)"
+  description "Brief sprint snapshot for the infusion pump digital twin. Not a live backlog; the structured model is the source of truth."
+  owner "Program Manager"
+  startdate "2026-06-01"
+  enddate "2026-07-25"
+  comment "Single summary sprint covering the MBSE model baseline."
+
+  def epic RiskBaseline
+    name "Risk Management Baseline"
+    description "Hazard analysis, risk controls, FMEA, and fault trees."
+    assignedto ref agent RiskManager
+    issuestatus done
+    priority critical
+
+    def story HazardAnalysis
+      name "Hazard Analysis and Risk Controls"
+      assignedto ref agent RiskManager
+      issuestatus done
+      priority high
+      points 13
+
+      def task AuthorHazards
+        name "Author the hazard analysis"
+        assignedto ref agent RiskManager
+        issuestatus done
+        priority high
+        points 5
+        outputfile "05_ISO14971_RiskManagement/InfusionPumpHazards.haz"
+
+  def epic SystemBaseline
+    name "System Architecture Baseline"
+    description "System requirements, functions, block, and interfaces."
+    assignedto ref agent ProgramLead
+    issuestatus done
+    priority high
+
+    def story SystemArchitecture
+      name "System Architecture"
+      assignedto ref agent ProgramLead
+      issuestatus done
+      priority high
+      points 13
+
+      def task AuthorSystemBlock
+        name "Author the system block"
+        assignedto ref agent ProgramLead
+        issuestatus done
+        priority high
+        points 5
+        outputfile "04_SystemArchitecture/InfusionPump.blk"
+
+  def epic VerificationBaseline
+    name "Verification Baseline"
+    description "System V&V and software verification suites."
+    assignedto ref agent VerificationEngineer
+    issuestatus inprogress
+    priority high
+
+    def story SystemTests
+      name "System V&V Tests"
+      assignedto ref agent VerificationEngineer
+      issuestatus inprogress
+      priority high
+      points 8
+
+      def task AuthorSystemTests
+        name "Author the system test suite"
+        assignedto ref agent VerificationEngineer
+        issuestatus done
+        priority high
+        points 5
+        outputfile "07_Verification/SystemVerificationValidation/InfusionPumpSystemTests.tst"

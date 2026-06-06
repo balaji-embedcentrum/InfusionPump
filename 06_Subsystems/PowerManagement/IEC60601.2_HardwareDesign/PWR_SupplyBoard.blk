@@ -1,0 +1,98 @@
+use block PowerManagement
+use interfaceset PowerManagementInterfaces
+
+hdef block PWR_SupplyBoard
+  name """Power Supply Board"""
+  description """
+    The power supply board hardware of the power management subsystem. Implements a
+    medical-grade isolated AC/DC converter (universal input 100–240 V AC, 50/60 Hz) with 2 MOPP
+    galvanic isolation per IEC 60601-1, a Li-ion battery pack with integrated battery management
+    IC (BMS/gas-gauge), an ideal-diode power-path controller for seamless mains-to-battery
+    transfer, and regulated DC output rails (3.3 V, 5 V, 12 V) for all subsystem loads. Input
+    EMI filter and surge protection comply with IEC 60601-1-2 Class B.
+  """
+  owner """Power Hardware Team"""
+  level component
+  safetylevel SIL-2
+  blocktype component
+  tags "hardware", "supply-board", "IEC-60601-1", "battery", "Li-ion", "2MOPP"
+  needs ref signal MainsInputStatus
+  provides ref signal BatteryStatus
+  provides ref signal DCRailStatus
+  provides ref operation PowerManagementControl
+  decomposedfrom ref block PowerManagement
+
+  def characteristic IsolationVoltage
+    name """Mains Isolation Voltage (2 MOPP)"""
+    description """Dielectric strength of the mains-to-SELV isolation barrier per IEC 60601-1 clause 8.9"""
+    chartype critical
+    unit """V_AC"""
+    nominalvalue """4000.0"""
+    upperlimit """9999.0"""
+    lowerlimit """4000.0"""
+    tolerance """100.0"""
+    controlmethod """IEC 60601-1 dielectric strength test (4 kV AC, 1 min, 10 mA trip)"""
+    measuringequipment """Medical safety analyzer (e.g. Rigel 288+)"""
+    samplingplan """100% acceptance"""
+    inspectionfrequency """Every unit"""
+    documentreference """IP-PWR-HW-001"""
+
+  def characteristic BatteryCapacity
+    name """Li-Ion Battery Pack Capacity"""
+    description """Nominal battery pack capacity supporting minimum 4-hour runtime at full pump load"""
+    chartype critical
+    unit """Wh"""
+    nominalvalue """72.0"""
+    upperlimit """999.0"""
+    lowerlimit """72.0"""
+    tolerance """3.6"""
+    controlmethod """Full-charge/full-discharge capacity test at 25 °C, C/5 rate"""
+    measuringequipment """Battery capacity analyzer + electronic load"""
+    samplingplan """Type test + batch sample (5%)"""
+    inspectionfrequency """Design validation + annual batch"""
+    documentreference """IP-PWR-HW-002"""
+
+  def characteristic TransferDropout
+    name """Rail Dropout During Mains Transfer"""
+    description """Maximum DC rail voltage dropout during mains-to-battery transfer"""
+    chartype critical
+    unit """mV"""
+    nominalvalue """50.0"""
+    upperlimit """200.0"""
+    lowerlimit """0.0"""
+    tolerance """10.0"""
+    controlmethod """Mains-interruption test with differential oscilloscope probe on 5 V rail"""
+    measuringequipment """Oscilloscope + mains-interruption switch + electronic load"""
+    samplingplan """Type test"""
+    inspectionfrequency """Design validation"""
+    documentreference """IP-PWR-HW-003"""
+
+  def characteristic PatientLeakageCurrent
+    name """Patient Leakage Current (Mains On)"""
+    description """Patient leakage current per IEC 60601-1 under normal and single-fault conditions"""
+    chartype critical
+    unit """uA"""
+    nominalvalue """10.0"""
+    upperlimit """100.0"""
+    lowerlimit """0.0"""
+    tolerance """5.0"""
+    controlmethod """IEC 60601-1 leakage current test with medical safety analyzer"""
+    measuringequipment """Medical safety analyzer (e.g. Rigel 288+)"""
+    samplingplan """100% acceptance"""
+    inspectionfrequency """Every unit"""
+    documentreference """IP-PWR-HW-004"""
+
+  def characteristic OutputRailNoise
+    name """DC Output Rail Ripple and Noise"""
+    description """Peak-to-peak ripple and noise on regulated DC output rails (3.3 V, 5 V, 12 V) under rated load"""
+    chartype significant
+    unit """mV_pp"""
+    nominalvalue """20.0"""
+    upperlimit """50.0"""
+    lowerlimit """0.0"""
+    tolerance """5.0"""
+    controlmethod """Oscilloscope measurement with 20 MHz bandwidth limit at output connector"""
+    measuringequipment """Oscilloscope + 10 µF||0.1 µF probe termination"""
+    samplingplan """Type test"""
+    inspectionfrequency """Design validation"""
+    documentreference """IP-PWR-HW-005"""

@@ -1,0 +1,49 @@
+use requirementset PumpControllerRequirements
+use block PumpController_Board
+
+hdef requirementset PumpController_HardwareReqs
+  name "Pump Controller Hardware Requirements (IEC 60601)"
+  description """
+    Hardware requirements for the pump controller board, refining the PumpController subsystem
+    requirements with IEC 60601-1 electrical safety. Allocated to the controller board block.
+    """
+  owner "Controller Hardware Team"
+  safetylevel SIL-3
+  level component
+  tags "controller", "hardware-requirements", "IEC-60601"
+
+  def requirement CTRL_HWREQ_001
+    name "Controller Microcontroller"
+    description "The board SHALL use a microcontroller suitable for Class C with memory protection and a hardware watchdog."
+    rationale "Hardware basis for safe control execution."
+    verificationcriteria "Device review and watchdog verification."
+    reqtype hardware
+    status approved
+    safetylevel SIL-3
+    level component
+    refinedfrom ref requirement CTRL_REQ_004
+    allocatedto ref block PumpController_Board
+
+  def requirement CTRL_HWREQ_002
+    name "Motor Drive and Encoder Interface"
+    description "The board SHALL drive the pump motor and read position/encoder feedback with current monitoring."
+    rationale "Closed-loop control and over-current protection."
+    verificationcriteria "Bench test of motor drive and encoder acquisition."
+    reqtype hardware
+    status approved
+    safetylevel SIL-3
+    level component
+    refinedfrom ref requirement CTRL_REQ_002
+    allocatedto ref block PumpController_Board
+
+  def requirement CTRL_HWREQ_003
+    name "Electrical Safety Isolation"
+    description "The board SHALL provide patient-isolation and creepage/clearance per IEC 60601-1."
+    rationale "Electrical safety for a patient-connected device."
+    verificationcriteria "IEC 60601-1 dielectric/leakage tests."
+    reqtype hardware
+    status approved
+    safetylevel SIL-3
+    level component
+    refinedfrom ref requirement CTRL_REQ_004
+    allocatedto ref block PumpController_Board

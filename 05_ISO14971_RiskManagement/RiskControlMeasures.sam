@@ -1,0 +1,143 @@
+use requirementset InfusionPumpSystemRequirements
+use hazardanalysis InfusionPumpHazards
+use functionset InfusionPumpFunctions
+use failureset PumpControllerFailures
+use failureset SafetyMonitorFailures
+use failureset FluidSensorsFailures
+use failureset PumpMechanismFailures
+use failureset UserInterfaceFailures
+use failureset PowerManagementFailures
+use testset InfusionPumpSystemTests
+
+hdef safetymechanismset RiskControlMeasures
+  name "Infusion Pump Risk Control Measures"
+  description """
+    Risk control measures (safety mechanisms) implementing the ISO 14971 risk control
+    objectives. Layered independent barriers: drug-library prevention, independent dose
+    monitoring, air/occlusion sensing, anti-free-flow, alarms, and safe-stop.
+    """
+  owner "Risk Management Team"
+  tags "ISO-14971", "risk-controls", "Class-C"
+  iso26262part "ISO 14971 Risk Control"
+  safetylevel SIL-3
+
+  def safetymechanism RCM_DoseMonitor
+    name "Independent Dose Monitor"
+    description "Independent channel verifying delivered volume/rate against programmed; stops on deviation."
+    mechanismtype monitoring
+    safetylevel SIL-3
+    safetymechanismeffectiveness "99%"
+    detectiontime "200ms"
+    reactiontime "800ms"
+    satisfies ref requirement SYS_REQ_004
+    mitigates ref hazard H01_Overinfusion
+    allocatedto ref block SafetyMonitor
+    implementedby ref function DoseErrorMonitoring
+    detects ref failuremode FM_CTRL_RateError
+    verifiedby ref testcase TC_SYS_001
+
+  def safetymechanism RCM_DrugLibrary
+    name "Drug Library (DERS)"
+    description "Hard/soft dose limits enforced at programming to prevent dose-entry errors."
+    mechanismtype validation
+    safetylevel SIL-3
+    safetymechanismeffectiveness "95%"
+    detectiontime "0ms"
+    reactiontime "0ms"
+    satisfies ref requirement SYS_REQ_003
+    mitigates ref hazard H01_Overinfusion
+    allocatedto ref block Communication
+    implementedby ref function DrugLibraryManagement
+    detects ref failuremode FM_UI_InputError
+    verifiedby ref testcase TC_SYS_002
+
+  def safetymechanism RCM_AirInLine
+    name "Air-in-Line Detection"
+    description "Ultrasonic air detection that stops infusion before a hazardous air volume is delivered."
+    mechanismtype monitoring
+    safetylevel SIL-3
+    safetymechanismeffectiveness "99%"
+    detectiontime "100ms"
+    reactiontime "400ms"
+    satisfies ref requirement SYS_REQ_005
+    mitigates ref hazard H03_AirEmbolism
+    allocatedto ref block FluidSensors
+    implementedby ref function AirInLineDetection
+    detects ref failuremode FM_SENS_AirDetectFail
+    verifiedby ref testcase TC_SYS_003
+
+  def safetymechanism RCM_FreeFlow
+    name "Anti-Free-Flow Mechanism"
+    description "Mechanical anti-free-flow preventing uncontrolled gravity flow when not actively pumping."
+    mechanismtype degradation
+    safetylevel SIL-3
+    safetymechanismeffectiveness "99.9%"
+    detectiontime "0ms"
+    reactiontime "100ms"
+    satisfies ref requirement SYS_REQ_006
+    mitigates ref hazard H04_FreeFlow
+    allocatedto ref block PumpMechanism
+    implementedby ref function FreeFlowPrevention
+    detects ref failuremode FM_MECH_FreeFlow
+    verifiedby ref testcase TC_SYS_004
+
+  def safetymechanism RCM_Occlusion
+    name "Occlusion Detection"
+    description "Pressure-based occlusion detection that alarms and limits the post-occlusion bolus."
+    mechanismtype monitoring
+    safetylevel SIL-3
+    safetymechanismeffectiveness "98%"
+    detectiontime "5000ms"
+    reactiontime "20000ms"
+    satisfies ref requirement SYS_REQ_007
+    mitigates ref hazard H05_Occlusion
+    allocatedto ref block FluidSensors
+    implementedby ref function OcclusionDetection
+    detects ref failuremode FM_SENS_OcclusionDetectFail
+    verifiedby ref testcase TC_SYS_005
+
+  def safetymechanism RCM_SafeStop
+    name "Safe-Stop Control"
+    description "Stops the pump (motor halt, clamp) on any safety fault and annunciates."
+    mechanismtype degradation
+    safetylevel SIL-3
+    safetymechanismeffectiveness "99.9%"
+    detectiontime "100ms"
+    reactiontime "200ms"
+    satisfies ref requirement SYS_REQ_010
+    mitigates ref hazard H01_Overinfusion
+    mitigates ref hazard H03_AirEmbolism
+    allocatedto ref block SafetyMonitor
+    implementedby ref function SafeStateControl
+    detects ref failuremode FM_MON_MonitorFail
+    verifiedby ref testcase TC_SYS_006
+
+  def safetymechanism RCM_Alarm
+    name "Prioritized Alarm System"
+    description "IEC 60601-1-8 prioritized alarms ensuring clinician awareness of hazards."
+    mechanismtype diagnostic
+    safetylevel SIL-3
+    safetymechanismeffectiveness "95%"
+    detectiontime "100ms"
+    reactiontime "1000ms"
+    satisfies ref requirement SYS_REQ_009
+    mitigates ref hazard H05_Occlusion
+    allocatedto ref block SafetyMonitor
+    implementedby ref function AlarmManagement
+    detects ref failuremode FM_MON_AlarmFail
+    verifiedby ref testcase TC_SYS_007
+
+  def safetymechanism RCM_BatteryBackup
+    name "Battery Backup"
+    description "Internal battery ensures continuity of therapy across mains interruption."
+    mechanismtype redundancy
+    safetylevel SIL-2
+    safetymechanismeffectiveness "99%"
+    detectiontime "10ms"
+    reactiontime "50ms"
+    satisfies ref requirement SYS_REQ_011
+    mitigates ref hazard H02_Underinfusion
+    allocatedto ref block PowerManagement
+    implementedby ref function PowerSupplyManagement
+    detects ref failuremode FM_PWR_PowerLoss
+    verifiedby ref testcase TC_SYS_008

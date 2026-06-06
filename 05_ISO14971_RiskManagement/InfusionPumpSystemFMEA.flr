@@ -1,0 +1,131 @@
+use functionset InfusionPumpFunctions
+use block InfusionPump
+use failureset PumpControllerFailures
+use failureset SafetyMonitorFailures
+use failureset FluidSensorsFailures
+use failureset PumpMechanismFailures
+use failureset UserInterfaceFailures
+use failureset CommunicationFailures
+use failureset PowerManagementFailures
+
+hdef failureset InfusionPumpSystemFailures
+  name "Infusion Pump System-Level FMEA"
+  description """
+    System-level FMEA aggregating subsystem failure modes into the device-level failure
+    conditions (over-infusion, under-infusion, air embolism, free-flow, occlusion) that are the
+    top events of the fault tree analyses.
+    """
+  owner "Risk Management Team"
+  safetylevel SIL-3
+  level system
+  timingreference ms
+  occursin ref block InfusionPump
+  tags "FMEA", "system-level", "infusion-pump", "Class-C"
+
+  def failuremode FM_SYS_Overinfusion
+    name "System: Over-Infusion"
+    description "Delivery exceeds the programmed dose/rate"
+    owner "Risk Management Team"
+    failurerate 1.0e-6
+    severity 10
+    occurrence 2
+    detectability 3
+    actionpriority high
+    safetylevel SIL-3
+    faultdetectiontime 200
+    faulttolerancetime 1000
+    propagationdelay 100
+    recoverytime 0
+    causedby ref failuremode FM_CTRL_RateError within 100
+    causedby ref failuremode FM_CTRL_CalcError within 100
+    causedby ref failuremode FM_SENS_FlowSensorFault within 200
+    causedby ref failuremode FM_UI_InputError within 100
+    causedby ref failuremode FM_COM_DrugLibraryError within 100
+    detectedby ref function DoseErrorMonitoring within 200
+    mitigatedby ref function SafeStateControl within 800
+    affects ref function InfusionControl
+    allocatedto ref block InfusionPump
+
+  def failuremode FM_SYS_Underinfusion
+    name "System: Under-Infusion"
+    description "Delivery is less than programmed, or stops"
+    owner "Risk Management Team"
+    failurerate 2.0e-6
+    severity 7
+    occurrence 3
+    detectability 3
+    actionpriority medium
+    safetylevel SIL-2
+    faultdetectiontime 1000
+    faulttolerancetime 5000
+    propagationdelay 500
+    recoverytime 0
+    causedby ref failuremode FM_CTRL_SoftwareFault within 500
+    causedby ref failuremode FM_MECH_MotorFault within 500
+    causedby ref failuremode FM_PWR_PowerLoss within 500
+    causedby ref failuremode FM_COM_NetworkLoss within 1000
+    detectedby ref function DoseErrorMonitoring within 1000
+    mitigatedby ref function AlarmManagement within 2000
+    affects ref function InfusionControl
+    allocatedto ref block InfusionPump
+
+  def failuremode FM_SYS_AirEmbolism
+    name "System: Air Embolism"
+    description "Air infused into the patient"
+    owner "Risk Management Team"
+    failurerate 5.0e-7
+    severity 10
+    occurrence 2
+    detectability 3
+    actionpriority high
+    safetylevel SIL-3
+    faultdetectiontime 100
+    faulttolerancetime 500
+    propagationdelay 50
+    recoverytime 0
+    causedby ref failuremode FM_SENS_AirDetectFail within 100
+    detectedby ref function AirInLineDetection within 100
+    mitigatedby ref function SafeStateControl within 400
+    affects ref function AirInLineDetection
+    allocatedto ref block InfusionPump
+
+  def failuremode FM_SYS_FreeFlow
+    name "System: Uncontrolled Free Flow"
+    description "Uncontrolled gravity flow delivers an uncontrolled bolus"
+    owner "Risk Management Team"
+    failurerate 1.0e-7
+    severity 10
+    occurrence 1
+    detectability 4
+    actionpriority high
+    safetylevel SIL-3
+    faultdetectiontime 100
+    faulttolerancetime 500
+    propagationdelay 50
+    recoverytime 0
+    causedby ref failuremode FM_MECH_FreeFlow within 50
+    detectedby ref function FlowMonitoring within 100
+    mitigatedby ref function SafeStateControl within 400
+    affects ref function FreeFlowPrevention
+    allocatedto ref block InfusionPump
+
+  def failuremode FM_SYS_Occlusion
+    name "System: Undetected Occlusion"
+    description "Line occlusion undetected, delaying therapy / risking post-occlusion bolus"
+    owner "Risk Management Team"
+    failurerate 2.0e-6
+    severity 6
+    occurrence 3
+    detectability 4
+    actionpriority medium
+    safetylevel SIL-2
+    faultdetectiontime 5000
+    faulttolerancetime 30000
+    propagationdelay 1000
+    recoverytime 0
+    causedby ref failuremode FM_SENS_OcclusionDetectFail within 5000
+    causedby ref failuremode FM_MON_AlarmFail within 5000
+    detectedby ref function OcclusionDetection within 5000
+    mitigatedby ref function AlarmManagement within 20000
+    affects ref function OcclusionDetection
+    allocatedto ref block InfusionPump

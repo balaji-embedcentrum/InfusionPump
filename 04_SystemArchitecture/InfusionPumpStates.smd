@@ -1,0 +1,98 @@
+use functionset InfusionPumpFunctions
+use block PumpController
+
+hdef statemachine InfusionPumpStates
+  name "Infusion Pump Operating States"
+  description """
+    Operating-state machine for the infusion pump: power-on self-test, idle/programming,
+    infusing, paused/KVO, alarm, and the safe-stop state.
+    """
+  owner "Controls Team"
+  safetylevel SIL-3
+  status approved
+  allocatedto ref block PumpController
+  implements ref function InfusionControl
+
+  def state SelfTest
+    name "Power-On Self-Test"
+    description "Self-test of controller, monitor, sensors, and safety path"
+    owner "Controls Team"
+    status implemented
+    initialstate true
+
+  def state Idle
+    name "Idle / Programming"
+    description "Ready; clinician programming the infusion within drug-library limits"
+    owner "Controls Team"
+    status implemented
+
+  def state Infusing
+    name "Infusing"
+    description "Delivering at the programmed rate with full monitoring"
+    owner "Controls Team"
+    status implemented
+
+  def state KVO
+    name "Paused / KVO"
+    description "Paused or keep-vein-open low-rate state"
+    owner "Controls Team"
+    status implemented
+
+  def state Alarm
+    name "Alarm"
+    description "Active alarm condition; awaiting clinician response or auto safe-stop"
+    owner "Safety Team"
+    status implemented
+
+  def state SafeStop
+    name "Safe Stop"
+    description "Infusion stopped (motor halted, set clamped) on a safety fault"
+    owner "Safety Team"
+    status implemented
+    endstate true
+
+  def transition SelfTestPass
+    name "Self-Test Passed"
+    description "Self-test complete"
+    from ref state SelfTest
+    to ref state Idle
+    condition "selftest_passed"
+
+  def transition StartInfusion
+    name "Start Infusion"
+    description "Clinician confirms a valid program and starts"
+    from ref state Idle
+    to ref state Infusing
+    condition "program_valid AND start_confirmed"
+    call ref function InfusionControl
+
+  def transition AlarmRaised
+    name "Alarm Raised"
+    description "A monitored condition raises an alarm"
+    from ref state Infusing
+    to ref state Alarm
+    condition "air_detected OR occlusion OR dose_deviation"
+    call ref function AlarmManagement
+
+  def transition AlarmSafeStop
+    name "Auto Safe Stop"
+    description "Unresolved or critical alarm triggers safe stop"
+    from ref state Alarm
+    to ref state SafeStop
+    condition "critical_alarm OR not_acknowledged"
+    call ref function SafeStateControl
+
+  def transition AlarmRecover
+    name "Alarm Cleared"
+    description "Alarm condition cleared and acknowledged; resume to KVO"
+    from ref state Alarm
+    to ref state KVO
+    condition "alarm_cleared AND acknowledged"
+
+  def transition ResumeInfusion
+    name "Resume"
+    description "Resume from KVO"
+    from ref state KVO
+    to ref state Infusing
+    condition "resume_confirmed"
+    call ref function InfusionControl

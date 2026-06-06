@@ -1,0 +1,52 @@
+use failureset InfusionPumpSystemFailures
+use failureset PumpControllerFailures
+use failureset SafetyMonitorFailures
+use failureset FluidSensorsFailures
+use failureset UserInterfaceFailures
+use failureset CommunicationFailures
+
+hdef faulttree OverinfusionFTA
+  name "Over-Infusion Fault Tree"
+  description """
+    Fault tree for the top event 'Over-Infusion'. Harmful over-infusion requires a delivery
+    error AND a failure of the independent dose monitor to stop it (AND gate) — the two-channel
+    architecture gives minimal cut sets of size >= 2. Programming-error sources are gated
+    separately as they bypass the delivery channel.
+    """
+  owner "Risk Management Team"
+  safetylevel SIL-3
+  tags "FTA", "overinfusion", "Class-C", "two-channel"
+  topevent ref failuremode FM_SYS_Overinfusion
+
+  def gate TopOR
+    name "Over-Infusion"
+    description "Delivery-error path or programming-error path"
+    gatetype or
+    input ref gate UndetectedDeliveryError
+    input ref gate ProgrammingError
+    output ref failuremode FM_SYS_Overinfusion
+
+  def gate UndetectedDeliveryError
+    name "Undetected Delivery Error"
+    description "A delivery error AND the dose monitor failing to catch it"
+    gatetype and
+    input ref gate DeliveryError
+    input ref failuremode FM_MON_MonitorFail
+    output ref gate TopOR
+
+  def gate DeliveryError
+    name "Delivery Error Source"
+    description "Erroneous over-delivery from control or sensor fault"
+    gatetype or
+    input ref failuremode FM_CTRL_RateError
+    input ref failuremode FM_CTRL_CalcError
+    input ref failuremode FM_SENS_FlowSensorFault
+    output ref gate UndetectedDeliveryError
+
+  def gate ProgrammingError
+    name "Programming Error (DERS Defeated)"
+    description "A wrong-dose entry AND the drug library failing to catch it"
+    gatetype and
+    input ref failuremode FM_UI_InputError
+    input ref failuremode FM_COM_DrugLibraryError
+    output ref gate TopOR

@@ -1,0 +1,64 @@
+use requirementset PumpMechanismRequirements
+use block MECH_PumpAssembly
+use block MECH_AntiFreeFlow
+
+hdef requirementset MECH_HardwareReqs
+  name "Pump Mechanism Hardware Requirements (IEC 60601)"
+  description """
+    Hardware requirements for the PumpMechanism sub-blocks, refining the PumpMechanism
+    subsystem requirements with IEC 60601-1 electrical safety and IEC 60601-2-24 performance
+    requirements. Allocated to MECH_PumpAssembly (drive train and motor) and MECH_AntiFreeFlow
+    (clamp and interlock). No software items; all requirements are hardware/electromechanical.
+    """
+  owner "Mechanical Hardware Team"
+  safetylevel SIL-3
+  level component
+  tags "pump-mechanism", "hardware-requirements", "IEC-60601", "anti-free-flow"
+
+  def requirement MECH_HWREQ_001
+    name "Stepper Motor and Encoder Specification"
+    description "The MECH_PumpAssembly SHALL use a bipolar stepper motor with a minimum step resolution of 200 full steps per revolution (1.8 deg/step) and a quadrature optical encoder with a minimum resolution of 1000 counts per revolution on the motor shaft to provide closed-loop position feedback."
+    rationale "Ensures the drive train has sufficient resolution to meet the +/-5% volumetric accuracy requirement and to detect missed steps through encoder disagreement."
+    verificationcriteria "Motor data-sheet review and bench test: inject known displacement commands, read encoder counts, and compute volumetric error at five flow rates spanning the delivery range."
+    reqtype hardware
+    status approved
+    safetylevel SIL-3
+    level component
+    refinedfrom ref requirement MECH_REQ_001
+    allocatedto ref block MECH_PumpAssembly
+
+  def requirement MECH_HWREQ_002
+    name "Drive Train Wear Life"
+    description "The MECH_PumpAssembly drive train (finger-cam gear set or lead-screw/nut) SHALL maintain volumetric accuracy within +/-5% for a minimum service life of 10,000 operating hours or 50,000 infusion cycles, whichever occurs first, without lubrication replenishment."
+    rationale "Prevents gradual gear wear from causing chronic under-infusion beyond the detection interval; aligns with the device expected service life."
+    verificationcriteria "Accelerated life test: operate mechanism at rated load for 1.5x the service-life target; perform gravimetric accuracy test at start, 50%, and end of life."
+    reqtype hardware
+    status approved
+    safetylevel SIL-3
+    level component
+    refinedfrom ref requirement MECH_REQ_002
+    allocatedto ref block MECH_PumpAssembly
+
+  def requirement MECH_HWREQ_003
+    name "Anti-Free-Flow Clamp Spring Fatigue Life"
+    description "The MECH_AntiFreeFlow clamp spring SHALL maintain a closing force of at least 5 N on the administration-set tubing after a minimum of 100,000 open/close cycles, representing the expected device operational life."
+    rationale "The spring is the primary passive safety element for free-flow prevention; fatigue-induced force loss below 5 N may allow free flow under a standard IV-bag gravity head."
+    verificationcriteria "Cyclic fatigue test: actuate clamp 100,000 times at rated speed; measure closing force at start, 50,000, and 100,000 cycles; all measurements >= 5 N."
+    reqtype hardware
+    status approved
+    safetylevel SIL-3
+    level component
+    refinedfrom ref requirement MECH_REQ_003
+    allocatedto ref block MECH_AntiFreeFlow
+
+  def requirement MECH_HWREQ_004
+    name "Anti-Free-Flow Clamp Door Interlock"
+    description "The MECH_AntiFreeFlow mechanism SHALL be mechanically interlocked with the set-holder door so that opening the door or removing the administration set mechanically releases the motor cam and allows the spring to close the clamp within 300 ms, independent of any electrical or software signal."
+    rationale "Provides a hard mechanical guarantee of free-flow prevention; ensures safe-state behaviour survives power failure, software fault, or any electrical malfunction."
+    verificationcriteria "Door-open / set-removal test: open door with IV bag at 1.5 m head; verify tubing occlusion (flow <= 0.1 mL/h) within 300 ms; confirm behaviour with power off and with simulated software fault."
+    reqtype hardware
+    status approved
+    safetylevel SIL-3
+    level component
+    refinedfrom ref requirement MECH_REQ_004
+    allocatedto ref block MECH_AntiFreeFlow

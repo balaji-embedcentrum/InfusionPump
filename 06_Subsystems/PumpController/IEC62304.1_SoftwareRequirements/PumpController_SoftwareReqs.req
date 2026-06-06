@@ -1,0 +1,53 @@
+use requirementset PumpControllerRequirements
+use functionset PumpController_SoftwareFunctions
+use block PumpController_Software
+
+hdef requirementset PumpController_SoftwareReqs
+  name "Pump Controller Software Requirements (IEC 62304)"
+  description """
+    Software requirements for the pump controller, refining the PumpController subsystem
+    requirements per IEC 62304 at Class C. Allocated to the control-software block.
+    """
+  owner "Controller Software Team"
+  safetylevel SIL-3
+  level module
+  tags "controller", "software-requirements", "IEC-62304-Class-C"
+
+  def requirement CTRL_SWREQ_001
+    name "Dose Calculation Implementation"
+    description "The software SHALL compute flow rate from dose/concentration/weight and clamp to drug-library limits."
+    rationale "Realizes dose calculation in software."
+    verificationcriteria "Unit tests against reference calculations and boundary cases."
+    reqtype software
+    status approved
+    safetylevel SIL-3
+    level module
+    refinedfrom ref requirement CTRL_REQ_001
+    implements ref function CTRL_DoseCalcSW
+    allocatedto ref block PumpController_Software
+
+  def requirement CTRL_SWREQ_002
+    name "Flow Control Loop"
+    description "The software SHALL implement the closed-loop flow control achieving +/-5% accuracy."
+    rationale "Realizes flow control in software."
+    verificationcriteria "Closed-loop simulation/bench tests; coverage."
+    reqtype software
+    status approved
+    safetylevel SIL-3
+    level module
+    refinedfrom ref requirement CTRL_REQ_002
+    implements ref function CTRL_FlowControlSW
+    allocatedto ref block PumpController_Software
+
+  def requirement CTRL_SWREQ_003
+    name "Infusion Management and Volume Tracking"
+    description "The software SHALL sequence continuous/bolus delivery and track delivered volume for the monitor."
+    rationale "Realizes infusion management and reporting."
+    verificationcriteria "Integration tests of sequencing and volume reporting."
+    reqtype software
+    status approved
+    safetylevel SIL-3
+    level module
+    refinedfrom ref requirement CTRL_REQ_003
+    implements ref function CTRL_InfusionMgrSW
+    allocatedto ref block PumpController_Software

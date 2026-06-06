@@ -1,0 +1,81 @@
+hdef requirementset RegulatoryRequirements
+  name "Regulatory and Standards Requirements — Infusion Pump"
+  description """
+    Regulatory, standards, and compliance requirements applicable to the infusion pump as a
+    medical device. System requirements that exist to satisfy a standard refine the
+    corresponding requirement here.
+    """
+  owner "Regulatory Affairs"
+  tags "regulatory", "compliance", "IEC-62304", "ISO-14971", "IEC-60601"
+  safetylevel SIL-3
+  level product
+
+  def requirement REG_001
+    name "IEC 62304 Software Life Cycle (Class C)"
+    description "The pump software SHALL be developed per IEC 62304 at Safety Class C."
+    rationale "Recognized medical-device software life-cycle standard."
+    verificationcriteria "IEC 62304 work products and Class C activities completed."
+    reqtype compliance
+    status approved
+    safetylevel SIL-3
+    level product
+
+  def requirement REG_002
+    name "ISO 14971 Risk Management"
+    description "The pump SHALL have an ISO 14971 risk management process with hazard analysis, risk controls, and residual-risk evaluation."
+    rationale "Mandatory risk-management standard for medical devices."
+    verificationcriteria "Risk management file delivered and reviewed."
+    reqtype compliance
+    status approved
+    safetylevel SIL-3
+    level product
+
+  def requirement REG_003
+    name "IEC 60601-1 Basic Safety"
+    description "The pump SHALL meet IEC 60601-1 basic safety and essential performance, including electrical safety."
+    rationale "General medical electrical equipment safety standard."
+    verificationcriteria "IEC 60601-1 test reports."
+    reqtype compliance
+    status approved
+    safetylevel SIL-3
+    level product
+
+  def requirement REG_004
+    name "IEC 60601-2-24 Infusion Pumps"
+    description "The pump SHALL meet IEC 60601-2-24 particular requirements for infusion pumps and controllers (accuracy, occlusion, air)."
+    rationale "Particular standard for infusion pumps."
+    verificationcriteria "IEC 60601-2-24 test reports including trumpet curves."
+    reqtype compliance
+    status approved
+    safetylevel SIL-3
+    level product
+
+  def requirement REG_005
+    name "IEC 60601-1-8 Alarms"
+    description "The pump alarm system SHALL conform to IEC 60601-1-8."
+    rationale "Collateral standard for alarm systems."
+    verificationcriteria "IEC 60601-1-8 conformance evidence."
+    reqtype compliance
+    status approved
+    safetylevel SIL-3
+    level product
+
+  def requirement REG_006
+    name "IEC 62366-1 Usability"
+    description "The pump SHALL be developed per IEC 62366-1 usability engineering with summative validation."
+    rationale "Usability engineering standard for medical devices."
+    verificationcriteria "Usability engineering file and summative validation."
+    reqtype compliance
+    status approved
+    safetylevel SIL-3
+    level product
+
+  def requirement REG_007
+    name "FDA 21 CFR 820 / EU MDR"
+    description "The pump SHALL be developed under a compliant quality system (FDA 21 CFR 820 / EU MDR 2017/745) with design controls."
+    rationale "Regulatory market-access requirement."
+    verificationcriteria "Design History File and technical documentation."
+    reqtype compliance
+    status approved
+    safetylevel SIL-2
+    level product

@@ -1,0 +1,96 @@
+use functionset InfusionPumpFunctions
+use requirementset PumpMechanismRequirements
+use failureset InfusionPumpSystemFailures
+use block PumpMechanism
+use testset InfusionPumpSystemTests
+
+hdef failureset PumpMechanismFailures
+  name "Pump Mechanism FMEA"
+  description """
+    FMEA for the PumpMechanism subsystem. Covers anti-free-flow clamp failure leading to
+    uncontrolled gravity free-flow, stepper motor fault leading to under-infusion, and drive
+    gear or lead-screw wear leading to cumulative volumetric error and under-infusion.
+    Propagates to the system-level free-flow and under-infusion failure conditions.
+    """
+  owner "Reliability Engineering Team"
+  safetylevel SIL-3
+  level subsystem
+  timingreference ms
+  occursin ref block PumpMechanism
+  propagateto ref failureset InfusionPumpSystemFailures
+  tags "FMEA", "pump-mechanism", "anti-free-flow", "hardware"
+
+  def failuremode FM_MECH_FreeFlow
+    name "Anti-Free-Flow Clamp Failure — Uncontrolled Free Flow"
+    description """
+      The passive anti-free-flow clamp fails to close (broken spring, jamming, or cam-follower
+      fracture) when the administration set is removed or the door is opened, allowing
+      uncontrolled gravity flow of IV fluid into the patient.
+    """
+    owner "Reliability Engineering Team"
+    failurerate 1.0e-7
+    severity 10
+    occurrence 1
+    detectability 4
+    actionpriority high
+    safetylevel SIL-3
+    faultdetectiontime 100
+    faulttolerancetime 500
+    propagationdelay 50
+    recoverytime 0
+    effects ref failuremode FM_SYS_FreeFlow within 50
+    detectedby ref function FlowMonitoring within 100
+    mitigatedby ref function SafeStateControl within 400
+    testedby ref testcase TC_SYS_004
+    derivedfrom ref requirement MECH_REQ_003
+    allocatedto ref block PumpMechanism
+
+  def failuremode FM_MECH_MotorFault
+    name "Stepper Motor Drive Fault — Delivery Halt or Step Loss"
+    description """
+      The stepper motor loses synchronisation (missed steps), stalls due to excess load, or
+      has a winding open-circuit fault, causing the pump to stop or under-deliver without the
+      mechanism reporting the error through encoder disagreement.
+    """
+    owner "Reliability Engineering Team"
+    failurerate 3.0e-6
+    severity 7
+    occurrence 2
+    detectability 3
+    actionpriority high
+    safetylevel SIL-3
+    faultdetectiontime 500
+    faulttolerancetime 5000
+    propagationdelay 500
+    recoverytime 0
+    effects ref failuremode FM_SYS_Underinfusion within 500
+    detectedby ref function DoseErrorMonitoring within 500
+    mitigatedby ref function SafeStateControl within 800
+    testedby ref testcase TC_SYS_004
+    derivedfrom ref requirement MECH_REQ_001
+    allocatedto ref block PumpMechanism
+
+  def failuremode FM_MECH_GearWear
+    name "Drive Gear or Lead-Screw Wear — Volumetric Error"
+    description """
+      Progressive wear of the peristaltic finger-cam gear train or syringe lead-screw/nut
+      increases backlash and reduces the effective displacement per motor step, introducing
+      a growing negative volumetric error that results in chronic under-infusion.
+    """
+    owner "Reliability Engineering Team"
+    failurerate 5.0e-7
+    severity 6
+    occurrence 2
+    detectability 5
+    actionpriority medium
+    safetylevel SIL-2
+    faultdetectiontime 1000
+    faulttolerancetime 10000
+    propagationdelay 1000
+    recoverytime 0
+    effects ref failuremode FM_SYS_Underinfusion within 1000
+    detectedby ref function DoseErrorMonitoring within 1000
+    mitigatedby ref function SafeStateControl within 2000
+    testedby ref testcase TC_SYS_004
+    derivedfrom ref requirement MECH_REQ_002
+    allocatedto ref block PumpMechanism

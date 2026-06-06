@@ -1,0 +1,84 @@
+use block FluidSensors
+use interfaceset FluidSensorsInterfaces
+use configset InfusionPumpFeatures_Config
+
+hdef block SENS_FlowSensor
+  name """Independent Flow Sensor"""
+  description """
+    Optional turbine / infrared optical flow sensor sub-block providing an independent
+    volumetric flow measurement channel. A miniature turbine rotor is inserted in-line in the
+    IV administration set; rotor rotation is detected by an IR emitter/phototransistor pair that
+    generates a pulse train proportional to volumetric flow (nominal 100 pulses/mL). A hardware
+    pulse-counting circuit and 16-bit counter accumulate pulses; firmware computes flow rate in
+    mL/h and provides the ActualFlowRate signal to the SafetyMonitor for dose-error monitoring
+    and free-flow detection. Includes stuck-turbine and stuck-high phototransistor fault
+    detection. Present when the FlowSensor feature is enabled.
+  """
+  owner """Sensor Hardware Team"""
+  level component
+  safetylevel SIL-3
+  blocktype component
+  tags "flow-sensor", "turbine", "optical", "hardware", "IEC-60601"
+  provides ref signal FlowPulseSignal
+  decomposedfrom ref block FluidSensors
+  when ref config c_FlowSensor
+
+  def characteristic FlowPulsesPerML
+    name """Flow Sensor Calibration Factor"""
+    description """Nominal pulse count per millilitre of delivered fluid at the sensor"""
+    chartype critical
+    unit """pulses/mL"""
+    nominalvalue """100.0"""
+    upperlimit """110.0"""
+    lowerlimit """90.0"""
+    tolerance """2.0"""
+    controlmethod """Gravimetric calibration: weigh delivery over known pulse count"""
+    measuringequipment """Precision balance (0.001 g resolution) + pulse counter"""
+    samplingplan """100% calibration at manufacture"""
+    inspectionfrequency """Every unit"""
+    documentreference """IP-SENS-HW-009"""
+
+  def characteristic FlowRateMeasurementRange
+    name """Flow Rate Measurement Range"""
+    description """Minimum and maximum volumetric flow rates within which accuracy is specified"""
+    chartype critical
+    unit """mL/h"""
+    nominalvalue """600.0"""
+    upperlimit """1200.0"""
+    lowerlimit """0.1"""
+    tolerance """0.05"""
+    controlmethod """Accuracy test at 0.1, 1, 10, 100, 500, and 1200 mL/h vs. gravimetric reference"""
+    measuringequipment """Precision balance + data logger"""
+    samplingplan """Type test"""
+    inspectionfrequency """Design validation"""
+    documentreference """IP-SENS-HW-010"""
+
+  def characteristic FlowMeasurementAccuracy
+    name """Flow Measurement Accuracy"""
+    description """Accuracy of flow rate measurement relative to true delivery across the specified range"""
+    chartype critical
+    unit """percent"""
+    nominalvalue """3.0"""
+    upperlimit """5.0"""
+    lowerlimit """0.0"""
+    tolerance """0.5"""
+    controlmethod """Gravimetric comparison across rate range"""
+    measuringequipment """Precision balance + flow sensor data logger"""
+    samplingplan """Type test"""
+    inspectionfrequency """Design validation"""
+    documentreference """IP-SENS-HW-011"""
+
+  def characteristic StuckTurbineDetectionTime
+    name """Stuck-Turbine Fault Detection Time"""
+    description """Maximum time from turbine jam to fault flag assertion on SensorHealthSignal at minimum flow rate"""
+    chartype critical
+    unit """s"""
+    nominalvalue """1.0"""
+    upperlimit """2.0"""
+    lowerlimit """0.1"""
+    tolerance """0.1"""
+    controlmethod """Turbine jam simulation (external stop) with logged fault flag latency at 0.1 mL/h"""
+    measuringequipment """Test jig + oscilloscope / logic analyser"""
+    samplingplan """Type test"""
+    inspectionfrequency """Design validation"""
+    documentreference """IP-SENS-HW-012"""

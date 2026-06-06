@@ -1,0 +1,94 @@
+use functionset InfusionPumpFunctions
+use requirementset InfusionPumpSystemRequirements
+use block UserInterface
+
+hdef requirementset UserInterfaceRequirements
+  name "User Interface Subsystem Requirements"
+  description """
+    Subsystem-level requirements for the UserInterface, refining the system usability requirement
+    (SYS_REQ_013) and allocated to the UserInterface block. Covers touch/keypad input handling,
+    display management, safety-critical entry confirmation, IEC 62366-1 use-error mitigation, and
+    IEC 60601-1-8 visual alarm annunciation. Further refined into software and hardware requirements.
+    """
+  owner "UI Team"
+  safetylevel SIL-2
+  level subsystem
+  tags "ui", "subsystem-requirements", "IEC-62366", "IEC-60601-1-8"
+
+  def requirement UI_REQ_001
+    name "Capacitive Touch and Tactile Keypad Input"
+    description """The user interface SHALL accept clinician input via a projected-capacitive
+touchscreen and dedicated tactile hard keys (at minimum: START, STOP, CONFIRM, SILENCE ALARM),
+and SHALL process each input event within 150 ms to prevent missed or double inputs."""
+    rationale "Dual-modality input supports IEC 62366-1 by preserving tactile keys for safety-critical actions even under touchscreen glove or liquid contamination."
+    verificationcriteria "Input event processing time measured across all input paths; key registration verified with clinical glove and wet-hand test per IEC 62366-1 summative usability."
+    reqtype functional
+    status approved
+    safetylevel SIL-2
+    level subsystem
+    refinedfrom ref requirement SYS_REQ_013
+    implements ref function UserInputHandling
+    allocatedto ref block UserInterface
+
+  def requirement UI_REQ_002
+    name "Safety-Critical Entry Confirmation"
+    description """The user interface SHALL require a two-step confirmation (review + CONFIRM key
+press) for every safety-critical parameter entry (dose rate, drug selection, VTBI, patient weight)
+before transmitting the UserInput signal, and SHALL display the entered value prominently during
+confirmation to enable independent double-check."""
+    rationale "Two-step confirmation is the primary use-error mitigation for programming errors per IEC 62366-1 and ISO 14971 risk control RC_UI_01; supports SYS_REQ_013."
+    verificationcriteria "Usability testing confirms confirmation is consistently performed; fault injection verifies that no UserInput signal is emitted without completed confirmation."
+    reqtype safety
+    status approved
+    safetylevel SIL-2
+    level subsystem
+    refinedfrom ref requirement SYS_REQ_013
+    implements ref function UserInputHandling
+    allocatedto ref block UserInterface
+
+  def requirement UI_REQ_003
+    name "Infusion Status Display"
+    description """The user interface SHALL display, on the primary screen, the current infusion
+rate (mL/h), volume infused (mL), volume to be infused (mL), drug name, and operating mode,
+updated at least every 1 s, so that the clinician can verify programmed and actual therapy at a
+glance."""
+    rationale "Continuous status presentation supports IEC 62366-1 situation awareness and reduces the risk of undetected programming or delivery errors."
+    verificationcriteria "Display update rate measured; readability assessed under defined ambient lighting conditions per IEC 62366-1 summative usability study."
+    reqtype functional
+    status approved
+    safetylevel SIL-2
+    level subsystem
+    refinedfrom ref requirement SYS_REQ_013
+    implements ref function DisplayManagement
+    allocatedto ref block UserInterface
+
+  def requirement UI_REQ_004
+    name "IEC 60601-1-8 Visual Alarm Annunciation"
+    description """The user interface SHALL annunciate high-, medium-, and low-priority alarms
+with colour-coded visual indicators (red / yellow / cyan) and alarm text on the display, in
+conformance with IEC 60601-1-8 Table 1 and Table 4, independent of UI software health."""
+    rationale "IEC 60601-1-8 visual alarm compliance is mandatory; hardware-independent indicators ensure alarms are visible even during UI software failures."
+    verificationcriteria "Visual alarm conformance testing per IEC 60601-1-8; indicator operation verified during simulated UI software fault."
+    reqtype compliance
+    status approved
+    safetylevel SIL-2
+    level subsystem
+    refinedfrom ref requirement SYS_REQ_013
+    implements ref function DisplayManagement
+    allocatedto ref block UserInterface
+
+  def requirement UI_REQ_005
+    name "Drug Library Prompt and Soft-Limit Warning"
+    description """The user interface SHALL display a drug-library selection prompt at the start of
+every programming session, present a visual soft-limit warning requiring clinician override
+acknowledgement when a programmed value exceeds a soft limit, and block confirmation when a hard
+limit is exceeded."""
+    rationale "Drug-library UI prompting is the front-line DERS control per SYS_REQ_003; soft/hard limit handling per IEC 62366-1 reduces dose programming errors."
+    verificationcriteria "Simulation of soft- and hard-limit boundary values; confirmed blocking of hard-limit confirmation and mandatory override for soft-limit."
+    reqtype functional
+    status approved
+    safetylevel SIL-2
+    level subsystem
+    refinedfrom ref requirement SYS_REQ_013
+    implements ref function UserInputHandling
+    allocatedto ref block UserInterface

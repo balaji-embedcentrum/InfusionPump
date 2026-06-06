@@ -1,0 +1,20 @@
+hdef productline InfusionPumpProductLine
+  name "Infusion Pump Product Line"
+  description """
+    Product line for electronic infusion pumps that deliver fluids, medications, and nutrients
+    to patients at controlled rates. The pump controls a pumping mechanism (peristaltic or
+    syringe) to achieve a programmed flow rate / dose, with fluid monitoring (air-in-line,
+    occlusion, flow), an independent dose-error monitor, dose-error reduction (drug library),
+    a prioritized alarm system per IEC 60601-1-8, and free-flow protection. Software is
+    developed to IEC 62304 Safety Class C; risk management per ISO 14971; electrical safety and
+    essential performance per IEC 60601-1 / IEC 60601-2-24. Supports ICU syringe, large-volume
+    ward, and ambulatory variants through variant management. Full MBSE digital twin.
+    """
+  owner "Systems Engineering Team"
+  domain "medical-device", "infusion-therapy", "drug-delivery", "patient-safety"
+  compliance "IEC 62304 Class C", "ISO 14971", "IEC 60601-1", "IEC 60601-1-8", "IEC 60601-2-24", "IEC 62366-1", "FDA 21 CFR 820", "EU MDR 2017/745"
+  firstrelease "2027-09-01"
+  tags "infusion-pump", "IEC-62304-Class-C", "ISO-14971", "DERS", "air-in-line", "free-flow", "digital-twin"
+  safetylevel SIL-3
+  status approved
+  region "Global", "United States (FDA)", "Europe (MDR)"

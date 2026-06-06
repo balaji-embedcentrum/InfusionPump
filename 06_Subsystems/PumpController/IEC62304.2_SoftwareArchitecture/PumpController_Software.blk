@@ -1,0 +1,19 @@
+use block PumpController
+use functionset PumpController_SoftwareFunctions
+
+hdef block PumpController_Software
+  name """Pump Controller Software"""
+  description """
+    The control-software element of the pump controller, developed to IEC 62304 Class C.
+    Contains dose calculation, the flow-control loop, and infusion management with delivered-
+    volume tracking and self-test.
+  """
+  owner """Controller Software Team"""
+  level module
+  safetylevel SIL-3
+  blocktype component
+  tags "software", "controller", "IEC-62304-Class-C"
+  decomposedfrom ref block PumpController
+  implements ref function CTRL_DoseCalcSW
+  implements ref function CTRL_FlowControlSW
+  implements ref function CTRL_InfusionMgrSW

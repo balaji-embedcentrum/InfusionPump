@@ -1,0 +1,47 @@
+use featureset InfusionPumpFeatures
+
+hdef variantset LargeVolumePump_Ward
+  name "Large-Volume Ward Pump Variant (Class C)"
+  description """
+    Large-volume peristaltic infusion pump for general ward use. Air-in-line and occlusion
+    monitoring (no independent flow sensor), all safety functions, continuous and intermittent
+    (piggyback) delivery, IEC 62304 Class C, Wi-Fi and EHR integration, mains plus battery.
+    """
+  owner "Product Engineering"
+  tags "ward", "peristaltic", "class-c", "large-volume"
+
+  extends ref feature CoreFunctions mandatory selected
+    extends ref feature InfusionDelivery mandatory selected
+    extends ref feature PumpingMechanism mandatory selected
+      extends ref feature PumpType mandatory selected
+        extends ref feature PeristalticPump alternative selected
+        extends ref feature SyringePump alternative
+    extends ref feature FluidMonitoring mandatory selected
+      extends ref feature AirInLineSensor mandatory selected
+      extends ref feature OcclusionSensor mandatory selected
+      extends ref feature FlowSensor optional
+    extends ref feature SafetySystem mandatory selected
+      extends ref feature DoseErrorReduction mandatory selected
+      extends ref feature IndependentDoseMonitor mandatory selected
+      extends ref feature AlarmSystem mandatory selected
+      extends ref feature FreeFlowProtection mandatory selected
+    extends ref feature ClinicianUI mandatory selected
+
+  extends ref feature DeliveryModes mandatory selected
+    extends ref feature ContinuousMode or selected
+    extends ref feature BolusMode or
+    extends ref feature IntermittentMode or selected
+
+  extends ref feature DeviceClass mandatory selected
+    extends ref feature SafetyClass mandatory selected
+      extends ref feature ClassC alternative selected
+      extends ref feature ClassB alternative
+
+  extends ref feature Connectivity optional selected
+    extends ref feature WiFiConnectivity optional selected
+    extends ref feature EHRIntegration optional selected
+    extends ref feature AutoProgramming optional
+
+  extends ref feature Power mandatory selected
+    extends ref feature MainsPower mandatory selected
+    extends ref feature BatteryBackup mandatory selected

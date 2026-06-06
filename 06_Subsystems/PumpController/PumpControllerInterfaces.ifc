@@ -1,0 +1,46 @@
+use configset InfusionPumpFeatures_Config
+
+hdef interfaceset PumpControllerInterfaces
+  name "Pump Controller Internal Interfaces"
+  description """
+    Interfaces internal to the pump controller: signals between the control software and the
+    controller board (motor drive, encoder, watchdog) and the controller self-test operation.
+    """
+  owner "Controls Team"
+  tags "controller", "internal-interfaces"
+  safetylevel SIL-3
+  allocatedto ref block PumpController
+
+  def datatype MotorDriveData
+    name "Motor Drive Data"
+    description "Motor drive setpoint and direction"
+    level subsystem
+
+  def datatype ControllerHealthData
+    name "Controller Health Data"
+    description "Composite: CPU load, task timing, watchdog state, BIT result"
+    level subsystem
+
+  def operation ControllerSelfTest
+    name "Controller Self-Test"
+    description "Power-up and runtime self-test of the controller"
+    owner "Controls Team"
+    level subsystem
+    requires ref datatype ControllerHealthData
+    safetylevel SIL-3
+
+  def signal MotorDriveSignal
+    name "Motor Drive Signal"
+    description "Internal motor drive command to the board"
+    owner "Controls Team"
+    level subsystem
+    requires ref datatype MotorDriveData
+    safetylevel SIL-3
+
+  def signal ControllerHealth
+    name "Controller Health"
+    description "Controller health to the safety monitor"
+    owner "Controls Team"
+    level subsystem
+    requires ref datatype ControllerHealthData
+    safetylevel SIL-3

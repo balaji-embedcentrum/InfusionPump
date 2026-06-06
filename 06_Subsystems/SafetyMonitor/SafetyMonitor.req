@@ -1,0 +1,104 @@
+use functionset InfusionPumpFunctions
+use requirementset InfusionPumpSystemRequirements
+use block SafetyMonitor
+
+hdef requirementset SafetyMonitorRequirements
+  name "Safety Monitor Subsystem Requirements"
+  description """
+    Subsystem-level requirements for the SafetyMonitor, refining the infusion pump system
+    requirements. All requirements emphasize independence from the PumpController channel:
+    the SafetyMonitor SHALL operate on a separate MCU, separate power rail, and separate motor
+    cutoff path so that a PumpController failure cannot disable the safety channel.
+    Further refined by IEC 62304 software and IEC 60601 hardware requirements.
+    """
+  owner "Safety Team"
+  safetylevel SIL-4
+  level subsystem
+  tags "safety-monitor", "subsystem-requirements", "independent-channel", "Class-C"
+
+  def requirement SM_REQ_001
+    name "Independent Dose-Error Detection"
+    description """The SafetyMonitor SHALL independently compare delivered volume against the
+      programmed dose/rate on a dedicated monitor MCU and SHALL assert SafetyStop within 500 ms
+      when deviation exceeds +/-10% of the programmed rate, without relying on any software or
+      hardware resource shared with the PumpController."""
+    rationale """Refines SYS_REQ_004. Independence ensures that a PumpController fault causing
+      over-delivery is detected and stopped by a separate channel, satisfying the two-channel
+      ISO 14971 risk control."""
+    verificationcriteria "Fault injection: inject over- and under-delivery deviations; confirm SafetyStop within 500 ms on an independent MCU trace."
+    reqtype safety
+    status approved
+    safetylevel SIL-4
+    level subsystem
+    refinedfrom ref requirement SYS_REQ_004
+    implements ref function DoseErrorMonitoring
+    allocatedto ref block SafetyMonitor
+
+  def requirement SM_REQ_002
+    name "Independent Safe-State Actuation"
+    description """The SafetyMonitor SHALL actuate an independent motor power cutoff relay to
+      enforce safe state (motor power removed) within 500 ms of any safety-relevant fault, using
+      a hardware path that does not pass through the PumpController MCU, motor driver, or
+      primary software."""
+    rationale """Refines SYS_REQ_010. Hardware-enforced cutoff guarantees safe state even if
+      the PumpController MCU is unresponsive or drives the motor incorrectly, providing the
+      required independence of the safety channel."""
+    verificationcriteria "Fault injection: disable PumpController MCU; confirm motor power removed within 500 ms via independent SafetyStop relay."
+    reqtype safety
+    status approved
+    safetylevel SIL-4
+    level subsystem
+    refinedfrom ref requirement SYS_REQ_010
+    implements ref function SafeStateControl
+    allocatedto ref block SafetyMonitor
+
+  def requirement SM_REQ_003
+    name "IEC 60601-1-8 Alarm Management"
+    description """The SafetyMonitor SHALL generate and annunciate prioritized audible and visual
+      alarms per IEC 60601-1-8 for all safety-relevant fault conditions (dose error, air-in-line,
+      occlusion, monitor self-test failure) and SHALL NOT suppress a high-priority alarm without
+      clinician acknowledgement."""
+    rationale """Refines SYS_REQ_009 at the subsystem level. Independent alarm output ensures
+      the clinician is alerted even if the primary UI channel fails."""
+    verificationcriteria "Alarm conformance test per IEC 60601-1-8; verify priority, tone, and annunciation timing for each alarm class."
+    reqtype functional
+    status approved
+    safetylevel SIL-3
+    level subsystem
+    refinedfrom ref requirement SYS_REQ_004
+    implements ref function AlarmManagement
+    allocatedto ref block SafetyMonitor
+
+  def requirement SM_REQ_004
+    name "Monitor Power-Up and Runtime Self-Test"
+    description """The SafetyMonitor SHALL perform a power-up self-test covering RAM, ROM, CPU,
+      watchdog, and motor-cutoff relay continuity before enabling infusion, and SHALL perform
+      continuous background self-test during operation. A self-test failure SHALL prevent or
+      stop infusion and annunciate a technical alarm."""
+    rationale """Refines SYS_REQ_010. Self-test detects latent faults in the independent monitor
+      before they can prevent it from performing its safety function."""
+    verificationcriteria "Fault injection into RAM, ROM, and watchdog paths at power-up and runtime; confirm infusion blocked and alarm raised."
+    reqtype safety
+    status approved
+    safetylevel SIL-4
+    level subsystem
+    refinedfrom ref requirement SYS_REQ_010
+    implements ref function SafeStateControl
+    allocatedto ref block SafetyMonitor
+
+  def requirement SM_REQ_005
+    name "Air-in-Line and Occlusion Alarm Forwarding"
+    description """The SafetyMonitor SHALL receive AirInLineStatus and OcclusionStatus from the
+      FluidSensors subsystem via a dedicated interface and SHALL generate the corresponding
+      IEC 60601-1-8 alarms and assert SafetyStop independently of the PumpController."""
+    rationale """Refines SYS_REQ_005 and SYS_REQ_007 at the subsystem level. Routing
+      fluid-sensor alarms through the independent monitor ensures alarm annunciation is not lost
+      if the PumpController is faulted."""
+    verificationcriteria "Inject simulated AirInLineStatus and OcclusionStatus faults; verify independent alarm and SafetyStop within specified response times."
+    reqtype safety
+    status approved
+    safetylevel SIL-3
+    level subsystem
+    refinedfrom ref requirement SYS_REQ_004
+    implements ref function AlarmManagement
+    allocatedto ref block SafetyMonitor

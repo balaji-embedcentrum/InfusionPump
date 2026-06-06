@@ -1,0 +1,40 @@
+hdef jotx ArchitectureDecisions
+
+  title "Infusion Pump Architecture Decision Record"
+  icon "🧭"
+  type root
+
+  def heading h_title
+    text "Architecture Decision Record (ADR)"
+    level 1
+
+  def paragraph p_intro
+    text """Key architecture and risk-control decisions for the infusion pump, with rationale."""
+
+  def heading h_adr1
+    text "ADR-1: Two-channel control + independent monitor"
+    level 2
+
+  def paragraph p_adr1
+    text """The independent dose-error monitor and safe-state control run on a separate SafetyMonitor subsystem from the PumpController, so a control-channel fault that mis-delivers is caught by an independent channel that can stop the pump. See [InfusionPumpFunctions.fun](InfusionPumpFunctions.fun)."""
+
+  def heading h_adr2
+    text "ADR-2: Stop-infusion is the safe state"
+    level 2
+
+  def paragraph p_adr2
+    text """For most infusion hazards the safe state is to STOP delivery (halt motor, engage clamp) and alarm — over-delivery and air are worse than a brief interruption, which the clinician can address. See [InfusionPumpRiskControls.sgl](../05_ISO14971_RiskManagement/InfusionPumpRiskControls.sgl)."""
+
+  def heading h_adr3
+    text "ADR-3: Layered independent barriers"
+    level 2
+
+  def paragraph p_adr3
+    text """Air embolism and free-flow are mitigated by independent hardware/sensor barriers (air-in-line sensor, anti-free-flow mechanism) in addition to software monitoring, so no single fault defeats the protection."""
+
+  def heading h_adr4
+    text "ADR-4: DERS drug library prevents programming errors"
+    level 2
+
+  def paragraph p_adr4
+    text """Dose-error reduction (hard/soft limits) is enforced at programming as the first barrier against the leading cause of infusion harm (programming errors), complemented by the independent dose monitor during delivery."""

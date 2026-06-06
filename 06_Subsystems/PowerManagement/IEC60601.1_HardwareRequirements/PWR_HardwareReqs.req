@@ -1,0 +1,63 @@
+use requirementset PowerManagementRequirements
+use block PWR_SupplyBoard
+
+hdef requirementset PWR_HardwareReqs
+  name "Power Management Hardware Requirements (IEC 60601-1)"
+  description """
+    Hardware requirements for the PWR_SupplyBoard, refining the PowerManagement subsystem
+    requirements with IEC 60601-1 electrical-safety and hardware design rules. Allocated to the
+    supply board block.
+    """
+  owner "Power Hardware Team"
+  safetylevel SIL-2
+  level component
+  tags "power", "hardware-requirements", "IEC-60601-1", "battery"
+
+  def requirement PWR_HWREQ_001
+    name "Medical-Grade Mains Isolation (2 MOPP)"
+    description "The PWR_SupplyBoard SHALL provide 2 MOPP galvanic isolation between the mains input and all SELV secondary circuits per IEC 60601-1 clause 8.9, with creepage and clearance distances compliant with the 250 V working voltage and pollution degree 2."
+    rationale "2 MOPP isolation ensures patient and operator leakage currents remain within IEC 60601-1 limits under single-fault conditions, preventing electrical shock hazard."
+    verificationcriteria "Dielectric strength test (4 kV AC for 1 minute across isolation barrier); creepage/clearance measurement per IEC 60601-1 Table 12."
+    reqtype hardware
+    status approved
+    safetylevel SIL-2
+    level component
+    refinedfrom ref requirement PWR_REQ_001
+    allocatedto ref block PWR_SupplyBoard
+
+  def requirement PWR_HWREQ_002
+    name "Seamless Mains-to-Battery Transfer Circuit"
+    description "The PWR_SupplyBoard SHALL implement an ideal-diode or power-path controller circuit that detects mains loss within 5 ms and commutates load current to the Li-ion battery without a rail dropout exceeding 200 mV, achieving a total transfer time of no more than 20 ms."
+    rationale "A rail dropout greater than 200 mV may cause subsystem resets; the 20 ms budget is derived from PWR_REQ_002 and the subsystem hold-up capacitance budget."
+    verificationcriteria "Mains-interruption bench test with oscilloscope measurement of rail voltage and transfer time across temperature range (0 to 40 °C)."
+    reqtype hardware
+    status approved
+    safetylevel SIL-2
+    level component
+    refinedfrom ref requirement PWR_REQ_002
+    allocatedto ref block PWR_SupplyBoard
+
+  def requirement PWR_HWREQ_003
+    name "Li-Ion Battery Management IC with Gas Gauge"
+    description "The PWR_SupplyBoard SHALL incorporate a dedicated battery management IC providing: (a) hardware over-voltage protection (> 4.25 V/cell), (b) over-current protection (> 3 A discharge), (c) deep-discharge protection (< 3.0 V/cell cutoff), (d) temperature monitoring, and (e) a coulomb-counting gas-gauge reporting state-of-charge to within ±3% accuracy."
+    rationale "Li-ion cells require hardware protection independent of software to prevent thermal runaway; gas-gauge accuracy supports reliable low-battery alarm thresholds per PWR_REQ_003."
+    verificationcriteria "Protection threshold tests with calibrated source/load; gas-gauge accuracy verification against reference coulomb counter at 20%, 50%, and 80% SoC."
+    reqtype hardware
+    status approved
+    safetylevel SIL-2
+    level component
+    refinedfrom ref requirement PWR_REQ_003
+    refinedfrom ref requirement PWR_REQ_004
+    allocatedto ref block PWR_SupplyBoard
+
+  def requirement PWR_HWREQ_004
+    name "Regulated DC Output Rails and EMC Filtering"
+    description "The PWR_SupplyBoard SHALL supply regulated DC output rails (3.3 V ±2%, 5 V ±2%, 12 V ±3%) with output noise below 50 mV peak-to-peak, and SHALL incorporate input EMI filter and surge protection meeting IEC 60601-1-2 (Class B, healthcare environment) and IEC 60601-1 surge immunity (1 kV line-to-line, 2 kV line-to-earth)."
+    rationale "Rail tolerance and noise limits ensure reliable operation of digital and analog subsystem loads; EMC compliance is a regulatory requirement for hospital-environment medical devices."
+    verificationcriteria "DC output rail accuracy under rated load at temperature extremes; output noise measurement with 20 MHz bandwidth; conducted emissions and immunity per IEC 60601-1-2."
+    reqtype hardware
+    status approved
+    safetylevel SIL-2
+    level component
+    refinedfrom ref requirement PWR_REQ_001
+    allocatedto ref block PWR_SupplyBoard

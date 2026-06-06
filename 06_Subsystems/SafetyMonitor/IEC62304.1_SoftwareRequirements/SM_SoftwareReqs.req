@@ -1,0 +1,68 @@
+use requirementset SafetyMonitorRequirements
+use functionset SM_SoftwareFunctions
+use block SM_MonitorSoftware
+
+hdef requirementset SM_SoftwareReqs
+  name "Safety Monitor Software Requirements (IEC 62304)"
+  description """
+    Software requirements for the SafetyMonitor, refining the SafetyMonitor subsystem
+    requirements per IEC 62304 at Class C. Allocated to the SM_MonitorSoftware block.
+    All software shall be developed under a software development lifecycle that provides
+    full independence from the PumpController software: separate source tree, separate
+    compiler instance, and separate RTOS task set.
+    """
+  owner "Safety Software Team"
+  safetylevel SIL-4
+  level module
+  tags "safety-monitor", "software-requirements", "IEC-62304-Class-C", "independent-channel"
+
+  def requirement SM_SWREQ_001
+    name "Dose-Compare Algorithm"
+    description """The monitor software SHALL implement a dose-compare algorithm that reads
+      DeliveredVolume and ProgrammedDose from independent communication channels, computes the
+      cumulative dose deviation every 200 ms, and asserts the MotorCutoffCommand (via
+      SafetyStop) when deviation exceeds +/-10% of the programmed rate for more than one
+      consecutive comparison cycle."""
+    rationale "Realizes the dose-error monitoring function in software on the independent monitor MCU."
+    verificationcriteria "Unit tests with injected DeliveredVolume/ProgrammedDose pairs covering nominal, boundary (+/-10%), and fault conditions; MC/DC coverage >= 100%."
+    reqtype software
+    status approved
+    safetylevel SIL-4
+    level module
+    refinedfrom ref requirement SM_REQ_001
+    implements ref function SM_DoseCompareSW
+    allocatedto ref block SM_MonitorSoftware
+
+  def requirement SM_SWREQ_002
+    name "Alarm State Machine (IEC 60601-1-8)"
+    description """The monitor software SHALL implement an IEC 60601-1-8 compliant alarm state
+      machine that classifies incoming fault conditions into HIGH / MEDIUM / LOW priority alarms,
+      drives the MonitorAlarmDrive signal to the buzzer/LED driver on the monitor board, and
+      maintains alarm acknowledgement state. A HIGH priority alarm SHALL sound within 500 ms of
+      fault onset and SHALL NOT be silenced without clinician action."""
+    rationale "Realizes the alarm management function per IEC 60601-1-8 on the independent monitor channel."
+    verificationcriteria "Alarm state machine coverage test; timing measurements for each alarm class; IEC 60601-1-8 conformance test report."
+    reqtype software
+    status approved
+    safetylevel SIL-3
+    level module
+    refinedfrom ref requirement SM_REQ_003
+    implements ref function SM_AlarmMgrSW
+    allocatedto ref block SM_MonitorSoftware
+
+  def requirement SM_SWREQ_003
+    name "Watchdog Kick and Self-Test Task"
+    description """The monitor software SHALL implement a highest-priority RTOS task that kicks
+      the hardware watchdog on the monitor board at intervals no greater than 50 ms. The task
+      SHALL perform continuous background self-test (RAM CRC, ROM CRC, stack sentinel) and SHALL
+      withhold the watchdog kick — forcing a hardware reset and motor cutoff — if any self-test
+      check fails or any monitored software task overruns its deadline."""
+    rationale "Realizes the safe-state control and self-test function in software; hardware watchdog provides the last line of defence against monitor software failure."
+    verificationcriteria "Fault injection: block watchdog kick task; confirm hardware reset and motor cutoff within 100 ms (2x watchdog period). Stack and RAM fault injection confirms self-test detection."
+    reqtype software
+    status approved
+    safetylevel SIL-4
+    level module
+    refinedfrom ref requirement SM_REQ_004
+    implements ref function SM_SafeStateSW
+    allocatedto ref block SM_MonitorSoftware

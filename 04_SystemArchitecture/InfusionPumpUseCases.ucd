@@ -1,0 +1,53 @@
+use functionset InfusionPumpFunctions
+use usecaseset StakeholderNeeds
+
+hdef usecaseset InfusionPumpUseCases
+  name "Infusion Pump Operational Use Cases"
+  description """
+    Operational use cases for the infusion pump, refining the stakeholder needs into
+    actor-function interactions and internal function inclusions. Reuses the StakeholderNeeds actors.
+    """
+  owner "System Architecture Team"
+  tags "use-cases", "operational"
+
+  def usecase DeliverInfusion
+    name "Deliver Infusion"
+    description "Clinician starts an infusion; the pump delivers at the programmed rate"
+    from ref actor Clinician
+    to ref function InfusionControl
+    connection associated
+
+  def usecase ControlRateInternal
+    name "Control Flow Rate"
+    description "Infusion control internally drives the flow-rate loop"
+    from ref function InfusionControl
+    to ref function FlowRateControl
+    connection includes
+
+  def usecase MonitorDoseInternal
+    name "Monitor Delivered Dose"
+    description "Infusion control is independently checked by the dose monitor"
+    from ref function InfusionControl
+    to ref function DoseErrorMonitoring
+    connection includes
+
+  def usecase AnnunciateInternal
+    name "Annunciate Alarms"
+    description "Dose monitor and sensors feed the alarm manager"
+    from ref function DoseErrorMonitoring
+    to ref function AlarmManagement
+    connection includes
+
+  def usecase StopOnFaultInternal
+    name "Stop on Fault"
+    description "Alarm manager triggers safe-state control to stop infusion"
+    from ref function AlarmManagement
+    to ref function SafeStateControl
+    connection includes
+
+  def usecase RespondToAlarm
+    name "Respond to Alarm"
+    description "Clinician responds to an annunciated alarm"
+    from ref actor Clinician
+    to ref function AlarmManagement
+    connection associated

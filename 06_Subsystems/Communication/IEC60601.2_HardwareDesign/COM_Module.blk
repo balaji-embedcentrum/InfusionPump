@@ -1,0 +1,49 @@
+use block Communication
+use interfaceset CommunicationInterfaces
+use configset InfusionPumpFeatures_Config
+
+hdef block COM_Module
+  name """Communication Hardware Module"""
+  description """
+    The hardware module of the Communication subsystem: an IEC 60601-1-2 compliant Wi-Fi
+    802.11ac (5 GHz) radio module with integrated secure element for trust-anchor and TLS
+    client certificate storage, galvanically isolated from safety-critical circuits, with
+    antenna and RF shielding. Supports WPA3-Enterprise authentication and IEC 80001-1
+    network-risk management. Decomposedfrom Communication.
+  """
+  owner """Connectivity Hardware Team"""
+  level component
+  safetylevel SIL-2
+  blocktype component
+  tags "hardware", "Wi-Fi", "communication-module", "IEC-60601", "IEC-80001", "secure-element"
+  decomposedfrom ref block Communication
+
+  def characteristic WiFiTransmitPower
+    name """Wi-Fi Transmit Power"""
+    description """Maximum radiated transmit power across all supported channels per IEC 60601-1-2"""
+    chartype critical
+    unit """dBm"""
+    nominalvalue """14.0"""
+    upperlimit """20.0"""
+    lowerlimit """0.0"""
+    tolerance """2.0"""
+    controlmethod """Conducted and radiated power measurement per IEC 60601-1-2 / ETSI EN 300 328"""
+    measuringequipment """RF spectrum analyzer in accredited EMC chamber"""
+    samplingplan """Type test"""
+    inspectionfrequency """Design validation"""
+    documentreference """IP-COM-HW-001"""
+
+  def characteristic IsolationVoltage
+    name """Galvanic Isolation Withstand Voltage"""
+    description """AC dielectric withstand voltage across the isolation barrier between the COM_Module and safety-critical circuitry per IEC 60601-1"""
+    chartype critical
+    unit """V"""
+    nominalvalue """1500.0"""
+    upperlimit """4000.0"""
+    lowerlimit """1500.0"""
+    tolerance """50.0"""
+    controlmethod """IEC 60601-1 dielectric withstand test (60 s AC)"""
+    measuringequipment """Medical safety analyzer (Hipot tester)"""
+    samplingplan """100% acceptance"""
+    inspectionfrequency """Every unit"""
+    documentreference """IP-COM-HW-002"""

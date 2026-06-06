@@ -1,0 +1,62 @@
+use functionset PumpController_SoftwareFunctions
+use block PumpController_Software
+
+hdef statemachine PumpController_StateMachine
+  name "Pump Controller Software States"
+  description """
+    Execution-state machine of the pump controller software: init/self-test, ready, delivering,
+    and a stopped state commanded by the safety path.
+    """
+  owner "Controller Software Team"
+  safetylevel SIL-3
+  status approved
+  allocatedto ref block PumpController_Software
+
+  def state Init
+    name "Init / Self-Test"
+    description "Power-up self-test and initialization"
+    owner "Controller Software Team"
+    status implemented
+    initialstate true
+
+  def state Ready
+    name "Ready"
+    description "Initialized; awaiting a valid program/start"
+    owner "Controller Software Team"
+    status implemented
+
+  def state Delivering
+    name "Delivering"
+    description "Running the flow-control loop and tracking delivered volume"
+    owner "Controller Software Team"
+    status implemented
+
+  def state Stopped
+    name "Stopped"
+    description "Motor halted on safe-stop command from the safety path"
+    owner "Controller Software Team"
+    status implemented
+    endstate true
+
+  def transition InitDone
+    name "Init Complete"
+    description "Self-test passed"
+    from ref state Init
+    to ref state Ready
+    condition "selftest_passed"
+
+  def transition StartDelivery
+    name "Start Delivery"
+    description "Valid program and start command"
+    from ref state Ready
+    to ref state Delivering
+    condition "program_valid AND start"
+    call ref function CTRL_FlowControlSW
+
+  def transition SafeStop
+    name "Safe Stop"
+    description "Safe-stop commanded by the safety path"
+    from ref state Delivering
+    to ref state Stopped
+    condition "safe_stop_command"
+    call ref function CTRL_InfusionMgrSW

@@ -1,0 +1,76 @@
+use block InfusionPump
+use block SM_MonitorSoftware
+use block SM_MonitorBoard
+use interfaceset InfusionPumpInterfaces
+use interfaceset SafetyMonitorInterfaces
+use functionset InfusionPumpFunctions
+use requirementset InfusionPumpSystemRequirements
+use featureset InfusionPumpFeatures
+
+hdef block SafetyMonitor
+  name """Safety Monitor"""
+  description """
+    Independent safety channel subsystem of the infusion pump. Hosts the dose-error monitor,
+    alarm management, and safe-state control functions on a dedicated monitor MCU and hardware
+    that is electrically and logically independent from the PumpController channel. Activates
+    an independent motor power cutoff to enforce safe state without relying on the primary
+    controller. Developed to IEC 62304 Class C; hardware per IEC 60601-1 / IEC 60601-1-8.
+    Decomposes into the monitor software and the monitor board.
+  """
+  designrationale """
+    Independence from the PumpController is the primary design principle: separate MCU,
+    separate power rail, separate motor cutoff relay, and no shared software. The monitor MCU
+    receives DeliveredVolume and ProgrammedDose independently and can assert SafetyStop without
+    any cooperation from the controller MCU, satisfying ISO 14971 requirements for a two-channel
+    architecture. Alarm annunciation follows IEC 60601-1-8 priority rules.
+  """
+  owner """Safety Team"""
+  level subsystem
+  safetylevel SIL-4
+  blocktype component
+  tags "safety-monitor", "independent-channel", "Class-C", "IEC-60601-1-8", "two-channel"
+  needs ref signal DeliveredVolume
+  needs ref signal ProgrammedDose
+  needs ref signal AirInLineStatus
+  needs ref signal OcclusionStatus
+  provides ref signal AlarmSignal
+  provides ref signal SafetyStop
+  decomposedfrom ref block InfusionPump
+  decomposesto ref block SM_MonitorSoftware
+  decomposesto ref block SM_MonitorBoard
+  implements ref function DoseErrorMonitoring
+  implements ref function AlarmManagement
+  implements ref function SafeStateControl
+  enables ref feature SafetySystem
+  derivedfrom ref requirement SYS_REQ_004
+  derivedfrom ref requirement SYS_REQ_010
+
+  def characteristic DoseDeviationDetectionTime
+    name """Dose Deviation Detection Time"""
+    description """Maximum time from dose deviation onset to SafetyStop assertion by the independent monitor"""
+    chartype critical
+    unit """ms"""
+    nominalvalue """200.0"""
+    upperlimit """500.0"""
+    lowerlimit """50.0"""
+    tolerance """20.0"""
+    controlmethod """Fault injection: force delivered-volume mismatch; measure time to SafetyStop with DAQ"""
+    measuringequipment """Fault-injection rig + data acquisition"""
+    samplingplan """100% functional test"""
+    inspectionfrequency """Every unit"""
+    documentreference """IP-SM-001"""
+
+  def characteristic WatchdogTimeout
+    name """Monitor Watchdog Timeout"""
+    description """Hardware watchdog timeout of the independent monitor MCU; triggers safe state on software hang"""
+    chartype critical
+    unit """ms"""
+    nominalvalue """100.0"""
+    upperlimit """250.0"""
+    lowerlimit """50.0"""
+    tolerance """10.0"""
+    controlmethod """Suspend monitor software task; measure time to watchdog-triggered motor cutoff"""
+    measuringequipment """Logic analyzer"""
+    samplingplan """Type test"""
+    inspectionfrequency """Design validation"""
+    documentreference """IP-SM-002"""

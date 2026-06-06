@@ -1,0 +1,150 @@
+use productline InfusionPumpProductLine
+
+hdef featureset InfusionPumpFeatures
+  name """Infusion Pump Feature Model"""
+  description """
+    Hierarchical feature model for the infusion pump product line. Defines the mandatory core
+    delivery, pumping, fluid-monitoring, safety, and user-interface functions, the alternative
+    pump type and safety class, the delivery modes, optional connectivity, and the power
+    sources.
+  """
+  owner """Systems Engineering Team"""
+  tags "feature-model", "infusion-pump", "variant-management"
+  listedfor ref productline InfusionPumpProductLine
+
+  def feature CoreFunctions mandatory
+    name """Core Functions"""
+    description """Mandatory functions for every pump variant"""
+
+    def feature InfusionDelivery mandatory
+      name """Infusion Delivery"""
+      description """Controlled delivery of fluid/medication at the programmed rate/dose"""
+      performs ref function InfusionControl
+
+    def feature PumpingMechanism mandatory
+      name """Pumping Mechanism"""
+      description """The mechanical pumping element"""
+
+      def feature PumpType mandatory
+        name """Pump Type Selection"""
+        description """Exactly one pumping mechanism per variant"""
+        tags "pump-type"
+
+        def feature PeristalticPump alternative
+          name """Peristaltic Pump"""
+          description """Linear/rotary peristaltic mechanism for large-volume IV sets"""
+          tags "peristaltic", "large-volume"
+
+        def feature SyringePump alternative
+          name """Syringe Pump"""
+          description """Syringe-driver mechanism for precise low-volume/high-concentration delivery"""
+          tags "syringe", "precision"
+
+    def feature FluidMonitoring mandatory
+      name """Fluid Monitoring"""
+      description """Monitoring of the fluid path for hazards"""
+
+      def feature AirInLineSensor mandatory
+        name """Air-in-Line Sensor"""
+        description """Ultrasonic air-in-line detection to prevent air embolism"""
+        tags "air-in-line", "ultrasonic"
+
+      def feature OcclusionSensor mandatory
+        name """Occlusion Sensor"""
+        description """Upstream/downstream pressure sensing for occlusion detection"""
+        tags "occlusion", "pressure"
+
+      def feature FlowSensor optional
+        name """Independent Flow Sensor"""
+        description """Independent flow measurement for delivery confirmation and free-flow detection"""
+        tags "flow-sensor"
+
+    def feature SafetySystem mandatory
+      name """Safety System"""
+      description """IEC 62304 Class C / ISO 14971 safety functions"""
+
+      def feature DoseErrorReduction mandatory
+        name """Dose Error Reduction (DERS)"""
+        description """Drug library with hard/soft dose limits to prevent programming errors"""
+        tags "ders", "drug-library", "dose-limits"
+
+      def feature IndependentDoseMonitor mandatory
+        name """Independent Dose Monitor"""
+        description """Independent monitoring channel verifying delivered volume/rate against programmed"""
+        tags "independent-monitor", "dose-monitor"
+
+      def feature AlarmSystem mandatory
+        name """Alarm System"""
+        description """Prioritized audible/visual alarm system per IEC 60601-1-8"""
+        tags "alarms", "iec-60601-1-8"
+
+      def feature FreeFlowProtection mandatory
+        name """Free-Flow Protection"""
+        description """Anti-free-flow mechanism preventing uncontrolled gravity flow when the set is removed"""
+        tags "free-flow", "anti-free-flow"
+
+    def feature ClinicianUI mandatory
+      name """User Interface"""
+      description """Clinician interface for programming and monitoring"""
+
+  def feature DeliveryModes mandatory
+    name """Delivery Modes"""
+    description """Supported infusion delivery modes (at least one)"""
+
+    def feature ContinuousMode or
+      name """Continuous Infusion"""
+      description """Constant-rate continuous delivery"""
+
+    def feature BolusMode or
+      name """Bolus Delivery"""
+      description """Operator- or protocol-initiated bolus doses"""
+
+    def feature IntermittentMode or
+      name """Intermittent / Piggyback"""
+      description """Intermittent secondary (piggyback) infusions"""
+
+  def feature DeviceClass mandatory
+    name """Device Safety Class"""
+    description """IEC 62304 software safety classification of the variant"""
+
+    def feature SafetyClass mandatory
+      name """Safety Class Selection"""
+      description """Exactly one safety class per variant"""
+
+      def feature ClassC alternative
+        name """IEC 62304 Class C"""
+        description """Death or serious injury possible — highest software safety class"""
+        tags "class-c"
+
+      def feature ClassB alternative
+        name """IEC 62304 Class B"""
+        description """Non-serious injury possible"""
+        tags "class-b"
+
+  def feature Connectivity optional
+    name """Connectivity"""
+    description """Optional hospital connectivity features"""
+
+    def feature WiFiConnectivity optional
+      name """Wi-Fi Connectivity"""
+      description """Secure wireless connectivity to the hospital network"""
+
+    def feature EHRIntegration optional
+      name """EHR Integration"""
+      description """Integration with the electronic health record / infusion management"""
+
+    def feature AutoProgramming optional
+      name """Auto-Programming"""
+      description """Barcode-driven auto-programming from a validated order (reduces manual entry)"""
+
+  def feature Power mandatory
+    name """Power"""
+    description """Power sources"""
+
+    def feature MainsPower mandatory
+      name """Mains Power"""
+      description """AC mains operation with medical-grade isolated supply"""
+
+    def feature BatteryBackup mandatory
+      name """Battery Backup"""
+      description """Internal battery for transport and mains-failure continuity"""

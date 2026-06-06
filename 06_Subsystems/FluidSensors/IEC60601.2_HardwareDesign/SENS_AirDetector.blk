@@ -1,0 +1,82 @@
+use block FluidSensors
+use interfaceset FluidSensorsInterfaces
+
+hdef block SENS_AirDetector
+  name """Ultrasonic Air-in-Line Detector"""
+  description """
+    Clamp-on ultrasonic air-in-line sensor sub-block. A matched transmit/receive piezoelectric
+    transducer pair is mounted on opposite faces of the IV tubing segment; the transmitter drives
+    a 2 MHz burst and the receiver digitises the time-of-flight echo. Acoustic impedance mismatch
+    between fluid and air produces a measurable amplitude drop; the signal-processing front-end
+    computes a bubble-volume estimate and asserts AirInLineStatus when the accumulated air exceeds
+    the 50 uL threshold. Includes continuous built-in test (echo-amplitude monitoring) and a
+    power-up self-test sequence. Developed under IEC 60601-1 (patient isolation) and
+    IEC 60601-2-24 Annex BB (air-in-line requirements).
+  """
+  owner """Sensor Hardware Team"""
+  level component
+  safetylevel SIL-3
+  blocktype component
+  tags "air-in-line", "ultrasonic", "hardware", "IEC-60601"
+  provides ref signal UltrasonicEchoSignal
+  decomposedfrom ref block FluidSensors
+
+  def characteristic TransducerFrequency
+    name """Transducer Operating Frequency"""
+    description """Centre frequency of the ultrasonic transmit burst"""
+    chartype critical
+    unit """MHz"""
+    nominalvalue """2.0"""
+    upperlimit """2.2"""
+    lowerlimit """1.8"""
+    tolerance """0.05"""
+    controlmethod """Frequency spectrum measurement at transducer terminals"""
+    measuringequipment """Oscilloscope with FFT / impedance analyser"""
+    samplingplan """100% incoming inspection"""
+    inspectionfrequency """Every lot"""
+    documentreference """IP-SENS-HW-001"""
+
+  def characteristic MinBubbleVolume
+    name """Minimum Detectable Bubble Volume"""
+    description """Smallest single air bubble reliably detected at nominal IV flow rate (1-500 mL/h)"""
+    chartype critical
+    unit """uL"""
+    nominalvalue """50.0"""
+    upperlimit """100.0"""
+    lowerlimit """20.0"""
+    tolerance """5.0"""
+    controlmethod """Calibrated syringe air injection into IV tubing at 1, 100, and 500 mL/h"""
+    measuringequipment """Air-in-line test rig with calibrated micro-syringe"""
+    samplingplan """Type test"""
+    inspectionfrequency """Design validation"""
+    documentreference """IP-SENS-HW-002"""
+
+  def characteristic DetectionLatency
+    name """Air Detection Response Latency"""
+    description """Time from air bubble entering the acoustic window to AirInLineStatus assertion"""
+    chartype critical
+    unit """ms"""
+    nominalvalue """50.0"""
+    upperlimit """100.0"""
+    lowerlimit """5.0"""
+    tolerance """5.0"""
+    controlmethod """Timed bubble injection with oscilloscope capture of status output"""
+    measuringequipment """Air-in-line rig + DAQ"""
+    samplingplan """Type test"""
+    inspectionfrequency """Design validation"""
+    documentreference """IP-SENS-HW-003"""
+
+  def characteristic PatientLeakageCurrent
+    name """Patient Applied-Part Leakage Current"""
+    description """Patient leakage current from transducer excitation circuit per IEC 60601-1"""
+    chartype critical
+    unit """uA"""
+    nominalvalue """5.0"""
+    upperlimit """10.0"""
+    lowerlimit """0.0"""
+    tolerance """1.0"""
+    controlmethod """IEC 60601-1 clause 8.7 leakage current measurement"""
+    measuringequipment """Medical safety analyser (e.g. Rigel 288+)"""
+    samplingplan """100% acceptance"""
+    inspectionfrequency """Every unit"""
+    documentreference """IP-SENS-HW-004"""

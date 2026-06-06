@@ -1,0 +1,53 @@
+use block UserInterface
+use interfaceset UserInterfaceInterfaces
+
+hdef block UI_DisplayHardware
+  name """User Interface Display Hardware"""
+  description """
+    The display and input hardware element of the UserInterface subsystem, developed per
+    IEC 60601-1 and IEC 60601-1-8. Comprises a colour TFT-LCD panel with LED backlight,
+    a projected-capacitive multi-touch controller, a four-key tactile keypad, and a
+    three-LED visual alarm indicator assembly (red/yellow/cyan, IEC 60601-1-8) driven by
+    a hardware path independent of the UI software processor.
+  """
+  owner """UI Hardware Team"""
+  level component
+  safetylevel SIL-2
+  blocktype component
+  tags "hardware", "display", "touchscreen", "keypad", "alarm-indicators", "IEC-60601", "IEC-60601-1-8"
+  needs ref signal FrameBufferSignal
+  needs ref signal AlarmIndicatorSignal
+  provides ref signal TouchEventSignal
+  provides ref signal KeyEventSignal
+  provides ref operation DisplaySelfTestOp
+  decomposedfrom ref block UserInterface
+
+  def characteristic DisplayLuminance
+    name """Display Panel Luminance"""
+    description """Minimum screen luminance at centre under clinical ambient lighting per IEC 62366-1"""
+    chartype critical
+    unit """cd/m2"""
+    nominalvalue """300.0"""
+    upperlimit """600.0"""
+    lowerlimit """150.0"""
+    tolerance """20.0"""
+    controlmethod """Photometric measurement per IEC 62366-1 and display manufacturer specification"""
+    measuringequipment """Konica Minolta CS-200 photometer"""
+    samplingplan """Type test + sample acceptance"""
+    inspectionfrequency """Design validation + batch"""
+    documentreference """IP-UI-HW-001"""
+
+  def characteristic AlarmLEDIntensity
+    name """Alarm LED Luminous Intensity"""
+    description """Luminous intensity of each IEC 60601-1-8 alarm indicator LED at rated drive current"""
+    chartype critical
+    unit """mcd"""
+    nominalvalue """500.0"""
+    upperlimit """1200.0"""
+    lowerlimit """200.0"""
+    tolerance """50.0"""
+    controlmethod """Photometric measurement of each LED colour at rated drive current per IEC 60601-1-8"""
+    measuringequipment """Calibrated luminous intensity meter"""
+    samplingplan """100% acceptance"""
+    inspectionfrequency """Every unit"""
+    documentreference """IP-UI-HW-002"""

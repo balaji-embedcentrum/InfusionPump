@@ -1,0 +1,65 @@
+use requirementset FluidSensorsRequirements
+use block SENS_AirDetector
+use block SENS_PressureSensor
+use block SENS_FlowSensor
+
+hdef requirementset SENS_HardwareReqs
+  name "Fluid Sensors Hardware Requirements (IEC 60601)"
+  description """
+    Hardware requirements for the FluidSensors sensor sub-blocks, refining the FluidSensors
+    subsystem requirements with IEC 60601-1 electrical safety and IEC 60601-2-24 particular
+    requirements for infusion pumps. Allocated to the individual sensor sub-blocks.
+    """
+  owner "Sensor Hardware Team"
+  safetylevel SIL-3
+  level component
+  tags "fluid-sensors", "hardware-requirements", "IEC-60601", "IEC-60601-2-24"
+
+  def requirement SENS_HWREQ_001
+    name "Ultrasonic Transducer Electrical Safety"
+    description "The SENS_AirDetector transducer excitation circuit SHALL be patient-isolated and meet applied-part leakage current limits per IEC 60601-1 clause 8.7 (patient leakage <= 10 uA normal, <= 50 uA single-fault)."
+    rationale "The sensor contacts the IV line which is a patient-applied part; electrical isolation prevents patient shock hazard."
+    verificationcriteria "IEC 60601-1 patient leakage current test with medical safety analyzer on production units."
+    reqtype hardware
+    status approved
+    safetylevel SIL-3
+    level component
+    refinedfrom ref requirement SENS_REQ_001
+    allocatedto ref block SENS_AirDetector
+
+  def requirement SENS_HWREQ_002
+    name "Ultrasonic Sensor Continuous Built-In Test"
+    description "The SENS_AirDetector SHALL monitor transducer echo amplitude on every measurement cycle and assert a sensor-fault flag if the received amplitude drops below the minimum coupling threshold, triggering an alarm within 500 ms."
+    rationale "Continuous BIT detects transducer de-coupling or failure before a clinically significant air bubble passes undetected; supports SENS_REQ_002."
+    verificationcriteria "Fault injection (transducer disconnect) with logged fault-flag assert latency confirms <= 500 ms."
+    reqtype hardware
+    status approved
+    safetylevel SIL-3
+    level component
+    refinedfrom ref requirement SENS_REQ_002
+    allocatedto ref block SENS_AirDetector
+
+  def requirement SENS_HWREQ_003
+    name "Dual Pressure Transducer Calibration"
+    description "The SENS_PressureSensor upstream and downstream transducer channels SHALL be individually calibrated to a pressure accuracy of +/- 10 mmHg over the range 0 to 1000 mmHg at operating temperature, and calibration coefficients SHALL be stored in non-volatile memory."
+    rationale "Individual calibration of both channels is required to meet the IEC 60601-2-24 occlusion alarm pressure tolerance; NVM storage ensures calibration is retained through power cycles."
+    verificationcriteria "Calibration accuracy test over range 0-1000 mmHg vs. reference standard; NVM retention test after 10 power cycles."
+    reqtype hardware
+    status approved
+    safetylevel SIL-3
+    level component
+    refinedfrom ref requirement SENS_REQ_003
+    allocatedto ref block SENS_PressureSensor
+
+  def requirement SENS_HWREQ_004
+    name "Flow Sensor Pulse Integrity"
+    description "The SENS_FlowSensor pulse-counting circuit SHALL detect missing-pulse (jammed turbine) and stuck-high (shorted phototransistor) faults within 2 s at minimum flow rate and report a sensor-fault via SensorHealthSignal."
+    rationale "Prompt detection of flow sensor hardware faults prevents silent flow-monitoring loss that could mask over-infusion; supports SENS_REQ_004."
+    verificationcriteria "Fault injection (turbine jam, phototransistor short) with logged fault-flag latency confirms <= 2 s at 0.1 mL/h."
+    reqtype hardware
+    status approved
+    safetylevel SIL-3
+    level component
+    refinedfrom ref requirement SENS_REQ_004
+    allocatedto ref block SENS_FlowSensor
+    when ref config c_FlowSensor

@@ -1,0 +1,130 @@
+use functionset InfusionPumpFunctions
+use featureset InfusionPumpFeatures
+
+hdef hazardanalysis InfusionPumpHazards
+  name "Infusion Pump Hazard Analysis (ISO 14971)"
+  description """
+    Hazard analysis / risk assessment for the infusion pump per ISO 14971. Identifies hazards,
+    rates them (severity/probability/detectability mapped here onto the S/E/C fields), and links
+    to risk control objectives. The dominant hazards are over-infusion, air embolism, and
+    free-flow. Software contributing to these is IEC 62304 Class C.
+    """
+  owner "Risk Management Lead"
+  tags "ISO-14971", "hazard-analysis", "risk-assessment", "Class-C"
+  iso26262part "ISO 14971 Risk Analysis"
+  assessmentdate "2026-06-06"
+
+  def hazard H01_Overinfusion
+    name "Over-Infusion (Overdose)"
+    description """
+      The pump delivers fluid/medication faster or in greater volume than programmed, causing
+      overdose. Potentially fatal — Class C.
+      """
+    hazardclass "Delivery — Overdose"
+    severity S3
+    exposure E4
+    controllability C2
+    malfunctionof ref function InfusionControl
+    affects ref feature InfusionDelivery
+
+    def situation S01_HighRiskDrug
+      name "Over-Infusion of a High-Risk Drug"
+      description "Overdose of a high-alert medication (e.g. insulin, opioids, vasoactives)"
+      environment "Critical care"
+      severity S3
+      exposure E4
+      controllability C2
+      maxacceptabledelay "1000ms"
+      nominalresponsetime "200ms"
+
+  def hazard H02_Underinfusion
+    name "Under-Infusion (Underdose / No Delivery)"
+    description """
+      The pump delivers less than programmed or fails to deliver, undertreating the patient.
+      Serious for time-critical therapy.
+      """
+    hazardclass "Delivery — Underdose"
+    severity S2
+    exposure E4
+    controllability C2
+    malfunctionof ref function InfusionControl
+    affects ref feature InfusionDelivery
+
+    def situation S02_CriticalTherapy
+      name "Under-Infusion of Critical Therapy"
+      description "Interruption/underdelivery of a life-sustaining infusion"
+      environment "Critical care"
+      severity S2
+      exposure E4
+      controllability C2
+      maxacceptabledelay "5000ms"
+      nominalresponsetime "1000ms"
+
+  def hazard H03_AirEmbolism
+    name "Air Embolism"
+    description """
+      Air in the fluid line is infused into the patient, causing air embolism. Potentially
+      fatal — Class C.
+      """
+    hazardclass "Delivery — Air Embolism"
+    severity S3
+    exposure E3
+    controllability C2
+    malfunctionof ref function AirInLineDetection
+    affects ref feature AirInLineSensor
+
+    def situation S03_AirInfusion
+      name "Air Infused via Central Line"
+      description "Undetected air bolus infused through a central venous line"
+      environment "Critical care"
+      severity S3
+      exposure E3
+      controllability C2
+      maxacceptabledelay "500ms"
+      nominalresponsetime "100ms"
+
+  def hazard H04_FreeFlow
+    name "Uncontrolled Free Flow"
+    description """
+      Uncontrolled gravity flow delivers a large uncontrolled bolus, e.g. when the set is
+      removed without anti-free-flow. Potentially fatal — Class C.
+      """
+    hazardclass "Delivery — Free Flow"
+    severity S3
+    exposure E3
+    controllability C2
+    malfunctionof ref function FreeFlowPrevention
+    affects ref feature FreeFlowProtection
+
+    def situation S04_SetRemoval
+      name "Free Flow on Set Removal"
+      description "Set removed from the pump without the anti-free-flow engaged"
+      environment "Ward"
+      severity S3
+      exposure E3
+      controllability C2
+      maxacceptabledelay "500ms"
+      nominalresponsetime "100ms"
+
+  def hazard H05_Occlusion
+    name "Undetected Occlusion / Delayed Therapy"
+    description """
+      Line occlusion goes undetected, interrupting therapy and risking a post-occlusion bolus
+      on clearance.
+      """
+    hazardclass "Delivery — Occlusion"
+    severity S2
+    exposure E4
+    controllability C2
+    malfunctionof ref function OcclusionDetection
+    affects ref feature OcclusionSensor
+
+    def situation S05_DownstreamOcclusion
+      name "Downstream Occlusion"
+      description "Kinked/blocked downstream line undetected"
+      environment "Ward"
+      severity S2
+      exposure E4
+      controllability C2
+      maxacceptabledelay "30000ms"
+      nominalresponsetime "5000ms"

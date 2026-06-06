@@ -1,0 +1,70 @@
+use block InfusionPump
+use block PumpController_Software
+use block PumpController_Board
+use interfaceset InfusionPumpInterfaces
+use interfaceset PumpControllerInterfaces
+use functionset InfusionPumpFunctions
+use requirementset InfusionPumpSystemRequirements
+
+hdef block PumpController
+  name """Pump Controller"""
+  description """
+    The infusion pump's primary control subsystem: hosts dose-rate calculation, infusion
+    control, and the closed-loop flow-rate control of the pumping mechanism. IEC 62304 Class C
+    software on a controller board. Decomposes into the control software and the controller board.
+  """
+  designrationale """
+    The controller is the primary delivery channel; an independent SafetyMonitor subsystem
+    cross-checks delivered dose, so a controller fault that mis-delivers is caught and stopped
+    by the independent channel.
+  """
+  owner """Controls Team"""
+  level subsystem
+  safetylevel SIL-3
+  blocktype component
+  tags "controller", "Class-C", "primary-channel"
+  needs ref signal ProgrammedDose
+  needs ref signal PumpPosition
+  needs ref signal DoseLimits
+  provides ref signal FlowRateCommand
+  provides ref signal MotorCommand
+  provides ref operation InfusionControlOp
+  decomposedfrom ref block InfusionPump
+  decomposesto ref block PumpController_Software
+  decomposesto ref block PumpController_Board
+  implements ref function InfusionControl
+  implements ref function FlowRateControl
+  implements ref function DoseRateCalculation
+  enables ref feature InfusionDelivery
+  derivedfrom ref requirement SYS_REQ_001
+  derivedfrom ref requirement SYS_REQ_002
+
+  def characteristic ControlLoopRate
+    name """Control Loop Rate"""
+    description """Flow-rate control loop update rate"""
+    chartype critical
+    unit """Hz"""
+    nominalvalue """100.0"""
+    upperlimit """200.0"""
+    lowerlimit """50.0"""
+    tolerance """5.0"""
+    controlmethod """Timer/trace measurement of the control task period"""
+    measuringequipment """Logic analyzer / debugger"""
+    samplingplan """Type test"""
+    inspectionfrequency """Design validation"""
+    documentreference """IP-CTRL-001"""
+
+  def characteristic RateResolution
+    name """Flow Rate Resolution"""
+    description """Programmable flow-rate resolution"""
+    chartype significant
+    unit """mL/h"""
+    nominalvalue """0.1"""
+    upperlimit """1.0"""
+    lowerlimit """0.01"""
+    tolerance """0.01"""
+    controlmethod """Delivery measurement at minimum increments"""
+    measuringequipment """Precision balance"""
+    samplingplan """Type test"""
+    inspectionfrequency """Design validation"""
+    documentreference """IP-CTRL-002"""

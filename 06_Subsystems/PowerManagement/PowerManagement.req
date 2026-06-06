@@ -1,0 +1,67 @@
+use functionset InfusionPumpFunctions
+use requirementset InfusionPumpSystemRequirements
+use block PowerManagement
+
+hdef requirementset PowerManagementRequirements
+  name "Power Management Subsystem Requirements"
+  description """
+    Subsystem-level requirements for the power management subsystem, refining the infusion pump
+    system requirement SYS_REQ_011 (battery backup and transfer). Allocated to PowerManagement
+    and further refined by the IEC 60601-1 hardware requirements for the PWR_SupplyBoard.
+    """
+  owner "Power Hardware Team"
+  safetylevel SIL-2
+  level subsystem
+  tags "power", "subsystem-requirements", "IEC-60601-1", "battery"
+
+  def requirement PWR_REQ_001
+    name "Mains Power Supply"
+    description "The power management subsystem SHALL provide a medical-grade isolated mains power supply (2 MOPP per IEC 60601-1) converting AC mains (100–240 V AC, 50/60 Hz) to the regulated DC rails required by all subsystems."
+    rationale "Medical-grade isolation is mandatory to limit patient leakage current and protect against electrical hazards under single-fault conditions."
+    verificationcriteria "IEC 60601-1 dielectric strength and leakage current tests on production units; verify all output rails within tolerance under rated load."
+    reqtype hardware
+    status approved
+    safetylevel SIL-2
+    level subsystem
+    refinedfrom ref requirement SYS_REQ_011
+    implements ref function PowerSupplyManagement
+    allocatedto ref block PowerManagement
+
+  def requirement PWR_REQ_002
+    name "Seamless Battery Backup Transfer"
+    description "The power management subsystem SHALL detect mains loss and transfer to internal Li-ion battery within 20 ms without interrupting regulated DC rails, sustaining full pump operation for a minimum of 4 hours at maximum load."
+    rationale "Seamless transfer ensures therapy is never interrupted on mains failure; 4-hour runtime covers in-hospital transport and extended power outages."
+    verificationcriteria "Mains-interruption test: measure output rail continuity and record transfer time with oscilloscope; battery discharge test confirms 4-hour runtime at full load."
+    reqtype functional
+    status approved
+    safetylevel SIL-2
+    level subsystem
+    refinedfrom ref requirement SYS_REQ_011
+    implements ref function PowerSupplyManagement
+    allocatedto ref block PowerManagement
+
+  def requirement PWR_REQ_003
+    name "Battery State-of-Charge Monitoring and Low-Battery Alarm"
+    description "The power management subsystem SHALL continuously monitor battery state-of-charge via a hardware gas-gauge IC and assert the low-battery alarm signal when remaining runtime falls below 30 minutes, and the critical alarm when it falls below 10 minutes."
+    rationale "Timely low-battery warnings allow clinicians to connect mains power before therapy interruption; critical alarm triggers safe-state preparation."
+    verificationcriteria "Discharge test confirms alarm assertion at correct remaining-runtime thresholds; verify PowerStatus signal carries accurate SoC value."
+    reqtype functional
+    status approved
+    safetylevel SIL-2
+    level subsystem
+    refinedfrom ref requirement SYS_REQ_011
+    implements ref function PowerSupplyManagement
+    allocatedto ref block PowerManagement
+
+  def requirement PWR_REQ_004
+    name "Battery Protection and Safe Shutdown"
+    description "The power management subsystem SHALL implement hardware over-voltage, over-current, and deep-discharge protection for the Li-ion battery cell(s), and SHALL initiate a controlled pump shutdown before battery voltage reaches the minimum cell cutoff voltage."
+    rationale "Li-ion batteries require protection against abuse conditions to prevent thermal runaway; controlled shutdown prevents data corruption and ensures the pump stops safely rather than collapsing mid-infusion."
+    verificationcriteria "Fault injection of over-voltage and over-current conditions confirms protection response within specified limits; deep-discharge test confirms controlled shutdown sequence."
+    reqtype safety
+    status approved
+    safetylevel SIL-2
+    level subsystem
+    refinedfrom ref requirement SYS_REQ_011
+    implements ref function PowerSupplyManagement
+    allocatedto ref block PowerManagement

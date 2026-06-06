@@ -1,0 +1,258 @@
+use configset InfusionPumpFeatures_Config
+
+hdef interfaceset InfusionPumpInterfaces
+  name "Infusion Pump System Interfaces"
+  description """
+    System-level interfaces for the infusion pump: signals, operations, datatypes, and
+    parameters flowing across the device boundary (clinician, fluid path, hospital network) and
+    between the pump subsystems.
+    """
+  owner "System Architecture Team"
+  tags "infusion-pump", "system-interfaces"
+  safetylevel SIL-3
+  allocatedto ref block InfusionPump
+
+  def datatype RateValue
+    name "Rate Value"
+    description "Flow rate (mL/h)"
+    level system
+
+  def datatype VolumeValue
+    name "Volume Value"
+    description "Delivered/programmed volume (mL)"
+    level system
+
+  def datatype PressureValue
+    name "Pressure Value"
+    description "Line pressure (mmHg)"
+    level system
+
+  def datatype FlowValue
+    name "Flow Value"
+    description "Measured flow (mL/h)"
+    level system
+
+  def datatype FaultCode
+    name "Fault Code"
+    description "Device fault/alarm code"
+    level system
+
+  def datatype DoseData
+    name "Dose Data"
+    description "Programmed dose: drug, concentration, rate, patient weight, limits"
+    level system
+
+  def datatype AlarmData
+    name "Alarm Data"
+    description "Alarm: priority, condition, annunciation state (IEC 60601-1-8)"
+    level system
+
+  def datatype BooleanFlag
+    name "Boolean Flag"
+    description "Binary status flag"
+    level system
+
+  def operation InfusionControlOp
+    name "Infusion Control"
+    description "Control fluid delivery to the programmed dose/rate"
+    owner "Controls Team"
+    level system
+    requires ref datatype RateValue
+    safetylevel SIL-3
+
+  def operation DoseMonitorOp
+    name "Dose Monitor"
+    description "Independent verification of delivered dose against programmed"
+    owner "Safety Team"
+    level system
+    requires ref datatype VolumeValue
+    safetylevel SIL-3
+
+  def operation AlarmOp
+    name "Alarm"
+    description "Generate and annunciate prioritized alarms"
+    owner "Safety Team"
+    level system
+    requires ref datatype AlarmData
+    safetylevel SIL-3
+
+  def operation SafeStateOp
+    name "Safe State"
+    description "Stop infusion and annunciate on a safety fault"
+    owner "Safety Team"
+    level system
+    requires ref datatype FaultCode
+    safetylevel SIL-3
+
+  def operation DrugLibraryOp
+    name "Drug Library"
+    description "Apply drug-library dose limits at programming"
+    owner "Clinical Software Team"
+    level system
+    requires ref datatype DoseData
+    safetylevel SIL-3
+
+  def signal ProgrammedDose
+    name "Programmed Dose"
+    description "The programmed dose/rate for delivery (within drug-library limits)"
+    owner "Controls Team"
+    level system
+    requires ref datatype DoseData
+    safetylevel SIL-3
+
+  def signal FlowRateCommand
+    name "Flow Rate Command"
+    description "Commanded flow rate to the motor control"
+    owner "Controls Team"
+    level system
+    requires ref datatype RateValue
+    safetylevel SIL-3
+
+  def signal MotorCommand
+    name "Motor Command"
+    description "Motor drive command to the pumping mechanism"
+    owner "Controls Team"
+    level system
+    requires ref datatype RateValue
+    safetylevel SIL-3
+
+  def signal PumpPosition
+    name "Pump Position"
+    description "Pumping-element position/encoder feedback"
+    owner "Mechanical Team"
+    level system
+    requires ref datatype VolumeValue
+    safetylevel SIL-3
+
+  def signal DeliveredVolume
+    name "Delivered Volume"
+    description "Cumulative delivered volume (for the independent monitor)"
+    owner "Mechanical Team"
+    level system
+    requires ref datatype VolumeValue
+    safetylevel SIL-3
+
+  def signal ActualFlowRate
+    name "Actual Flow Rate"
+    description "Independently measured actual flow"
+    owner "Sensors Team"
+    level system
+    requires ref datatype FlowValue
+    safetylevel SIL-3
+
+  def signal AirInLineStatus
+    name "Air-in-Line Status"
+    description "Air-bubble detection status and accumulated air volume"
+    owner "Sensors Team"
+    level system
+    requires ref datatype FaultCode
+    safetylevel SIL-3
+
+  def signal OcclusionStatus
+    name "Occlusion Status"
+    description "Occlusion detection status and line pressure"
+    owner "Sensors Team"
+    level system
+    requires ref datatype PressureValue
+    safetylevel SIL-3
+
+  def signal AlarmSignal
+    name "Alarm Signal"
+    description "Active alarm condition and priority"
+    owner "Safety Team"
+    level system
+    requires ref datatype AlarmData
+    safetylevel SIL-3
+
+  def signal SafetyStop
+    name "Safety Stop"
+    description "Safe-state stop command to the pumping mechanism"
+    owner "Safety Team"
+    level system
+    requires ref datatype FaultCode
+    safetylevel SIL-3
+
+  def signal DoseLimits
+    name "Dose Limits"
+    description "Drug-library hard/soft dose limits"
+    owner "Clinical Software Team"
+    level system
+    requires ref datatype DoseData
+    safetylevel SIL-3
+
+  def signal UserInput
+    name "User Input"
+    description "Clinician input events (programming, confirm, control)"
+    owner "UI Team"
+    level system
+    requires ref datatype DoseData
+    safetylevel SIL-2
+
+  def signal DisplayData
+    name "Display Data"
+    description "Data rendered on the display"
+    owner "UI Team"
+    level system
+    requires ref datatype FaultCode
+    safetylevel SIL-2
+
+  def signal PumpStatus
+    name "Pump Status"
+    description "Overall pump status: mode, rate, volume infused, alarms"
+    owner "Systems Team"
+    level system
+    requires ref datatype FaultCode
+    safetylevel SIL-2
+
+  def signal PowerStatus
+    name "Power Status"
+    description "Mains/battery status and battery charge"
+    owner "Power Team"
+    level system
+    requires ref datatype FaultCode
+    safetylevel SIL-2
+
+  def parameter MaxFlowRate
+    name "Maximum Flow Rate"
+    description "Upper bound on deliverable flow rate"
+    owner "Controls Team"
+    level system
+    requires ref datatype RateValue
+    value "1200"
+    unit "mL/h"
+
+  def parameter AirBubbleThreshold
+    name "Air Bubble Threshold"
+    description "Single-bubble / accumulated air alarm threshold"
+    owner "Safety Team"
+    level system
+    requires ref datatype VolumeValue
+    value "50"
+    unit "uL"
+
+  def parameter OcclusionPressureLimit
+    name "Occlusion Pressure Limit"
+    description "Downstream occlusion alarm pressure"
+    owner "Safety Team"
+    level system
+    requires ref datatype PressureValue
+    value "525"
+    unit "mmHg"
+
+  def parameter DoseAccuracy
+    name "Dose Accuracy"
+    description "Flow-rate accuracy requirement per IEC 60601-2-24"
+    owner "Controls Team"
+    level system
+    requires ref datatype RateValue
+    value "5"
+    unit "percent"
+
+  def parameter BolusMaxVolume
+    name "Maximum Bolus Volume"
+    description "Maximum single-bolus volume limit"
+    owner "Safety Team"
+    level system
+    requires ref datatype VolumeValue
+    value "20"
+    unit "mL"

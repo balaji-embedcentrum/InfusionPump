@@ -1,0 +1,56 @@
+use block SafetyMonitor
+use interfaceset SafetyMonitorInterfaces
+
+hdef block SM_MonitorBoard
+  name """Safety Monitor Board"""
+  description """
+    The hardware element of the independent SafetyMonitor subsystem, developed with IEC 60601-1
+    electrical safety. A dedicated PCB hosting: an independent monitor MCU (with MPU, hardware
+    watchdog, and ROM/RAM ECC); a normally-open motor power cutoff relay wired in series with
+    the motor power supply (de-energised = motor power removed, watchdog-driven); an independent
+    IEC 60601-1-8 alarm annunciator (piezoelectric buzzer + bi-colour LED); and an isolated
+    DC/DC power converter fed from the system battery/mains bus.
+    All hardware paths are independent of the PumpController board; no shared PCB, no shared
+    power regulator, no shared bus.
+  """
+  owner """Safety Hardware Team"""
+  level component
+  safetylevel SIL-4
+  blocktype component
+  tags "hardware", "monitor-board", "IEC-60601", "independent-channel", "motor-cutoff"
+  needs ref signal WatchdogKick
+  needs ref signal MotorCutoffCommand
+  needs ref signal MonitorAlarmDrive
+  provides ref signal MonitorHealth
+  provides ref operation MonitorSelfTestOp
+  decomposedfrom ref block SafetyMonitor
+
+  def characteristic MotorCutoffResponseTime
+    name """Motor Cutoff Response Time"""
+    description """Time from assertion of MotorCutoffCommand (or watchdog timeout) to motor power removed at the cutoff relay"""
+    chartype critical
+    unit """ms"""
+    nominalvalue """5.0"""
+    upperlimit """10.0"""
+    lowerlimit """1.0"""
+    tolerance """1.0"""
+    controlmethod """Drive MotorCutoffCommand high; measure motor rail voltage collapse with oscilloscope / current probe"""
+    measuringequipment """Digital oscilloscope + current probe"""
+    samplingplan """100% functional test"""
+    inspectionfrequency """Every unit"""
+    documentreference """IP-SM-HW-001"""
+
+  def characteristic AlarmSoundPressureLevel
+    name """Alarm Sound Pressure Level"""
+    description """Audible alarm SPL from the independent piezoelectric buzzer per IEC 60601-1-8"""
+    chartype critical
+    unit """dB SPL"""
+    nominalvalue """72.0"""
+    upperlimit """85.0"""
+    lowerlimit """65.0"""
+    tolerance """3.0"""
+    controlmethod """IEC 60601-1-8 alarm SPL measurement at 1 m in a standard acoustic environment"""
+    measuringequipment """Calibrated sound level meter"""
+    samplingplan """Type test + sample acceptance"""
+    inspectionfrequency """Design validation + batch"""
+    documentreference """IP-SM-HW-002"""

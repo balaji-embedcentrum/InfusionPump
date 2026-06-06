@@ -1,0 +1,21 @@
+use block Communication
+use interfaceset CommunicationInterfaces
+use configset InfusionPumpFeatures_Config
+
+hdef block COM_Software
+  name """Communication Software"""
+  description """
+    The software element of the Communication subsystem, developed to IEC 62304 Class C.
+    Contains the drug-library manager (hard/soft limit enforcement, signature verification,
+    library activation), the dose-limits publisher (DoseLimits signal), and — when
+    Connectivity is enabled — the network-protocol stack (TLS 1.3), HL7/FHIR order parser,
+    and auto-programming validation module.
+  """
+  owner """Clinical Software Team"""
+  level module
+  safetylevel SIL-3
+  blocktype component
+  tags "software", "communication", "drug-library", "DERS", "IEC-62304-Class-C"
+  decomposedfrom ref block Communication
+  implements ref function DrugLibraryManagement
+  implements ref function NetworkCommunication

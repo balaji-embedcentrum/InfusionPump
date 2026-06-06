@@ -1,0 +1,64 @@
+use requirementset SafetyMonitorRequirements
+use block SM_MonitorBoard
+
+hdef requirementset SM_HardwareReqs
+  name "Safety Monitor Hardware Requirements (IEC 60601)"
+  description """
+    Hardware requirements for the SM_MonitorBoard, refining the SafetyMonitor subsystem
+    requirements with IEC 60601-1 electrical safety. The board is electrically and logically
+    independent from the PumpController board: separate PCB, separate power regulator fed from
+    the same battery/mains bus via an isolated converter, and a direct motor power cutoff relay
+    in series with the motor supply that does not pass through the PumpController board.
+    """
+  owner "Safety Hardware Team"
+  safetylevel SIL-4
+  level component
+  tags "safety-monitor", "hardware-requirements", "IEC-60601", "independent-channel"
+
+  def requirement SM_HWREQ_001
+    name "Independent Monitor Microcontroller"
+    description """The SM_MonitorBoard SHALL use a microcontroller dedicated to the safety monitor
+      function, with hardware memory protection (MPU), a hardware watchdog timer configurable
+      to a maximum 100 ms timeout, and ROM/RAM error detection. The MCU SHALL be on a separate
+      PCB from the PumpController, powered by an isolated regulator, and SHALL NOT share any
+      bus or memory address space with the PumpController MCU."""
+    rationale "Hardware basis for independence: a separate, self-protecting MCU is the root of the independent safety channel."
+    verificationcriteria "Board-level review of MCU selection, MPU configuration, and power isolation; watchdog timeout measurement."
+    reqtype hardware
+    status approved
+    safetylevel SIL-4
+    level component
+    refinedfrom ref requirement SM_REQ_004
+    allocatedto ref block SM_MonitorBoard
+
+  def requirement SM_HWREQ_002
+    name "Independent Motor Power Cutoff Relay"
+    description """The SM_MonitorBoard SHALL include a hardware motor power cutoff relay (or
+      equivalent solid-state safety switch) wired in series with the motor power supply. The
+      relay SHALL be normally-open (de-energised = motor power removed) and SHALL be driven
+      directly by the monitor MCU watchdog output and the MotorCutoffCommand signal, without
+      passing through the PumpController board or its motor driver. Relay actuation SHALL remove
+      motor power within 10 ms of the command."""
+    rationale "Hardware-enforced motor power removal guarantees safe state independent of any PumpController software or hardware state."
+    verificationcriteria "Functional test: deactivate monitor MCU; measure motor power removal time via current probe; confirm <=10 ms."
+    reqtype hardware
+    status approved
+    safetylevel SIL-4
+    level component
+    refinedfrom ref requirement SM_REQ_002
+    allocatedto ref block SM_MonitorBoard
+
+  def requirement SM_HWREQ_003
+    name "Independent Alarm Annunciator Hardware"
+    description """The SM_MonitorBoard SHALL include an independent piezoelectric buzzer and
+      bi-colour LED indicator driven directly by the monitor MCU, providing audible alarm
+      (>= 65 dB at 1 m) and visual alarm in compliance with IEC 60601-1-8 tone and colour
+      requirements, independent of the primary UI board and PumpController."""
+    rationale "Independent alarm output ensures clinician notification even when the primary display and UI channel have failed."
+    verificationcriteria "IEC 60601-1-8 alarm tone and level compliance test on the monitor board annunciator alone."
+    reqtype hardware
+    status approved
+    safetylevel SIL-3
+    level component
+    refinedfrom ref requirement SM_REQ_003
+    allocatedto ref block SM_MonitorBoard

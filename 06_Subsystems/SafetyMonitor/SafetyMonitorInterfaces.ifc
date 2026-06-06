@@ -1,0 +1,73 @@
+use configset InfusionPumpFeatures_Config
+
+hdef interfaceset SafetyMonitorInterfaces
+  name "Safety Monitor Internal Interfaces"
+  description """
+    Interfaces internal to the SafetyMonitor subsystem: signals and data types between the
+    monitor software and the monitor board (watchdog kick, motor cutoff command, alarm driver,
+    and monitor health). All interfaces are independent of PumpController internal interfaces.
+    """
+  owner "Safety Team"
+  tags "safety-monitor", "internal-interfaces", "independent-channel"
+  safetylevel SIL-4
+  allocatedto ref block SafetyMonitor
+
+  def datatype MonitorHealthData
+    name "Monitor Health Data"
+    description "Composite: watchdog state, self-test result, CPU load, ROM/RAM check status"
+    level subsystem
+
+  def datatype DoseCompareData
+    name "Dose Compare Data"
+    description "Delivered vs programmed volume and deviation ratio for the dose-error check"
+    level subsystem
+
+  def datatype AlarmStateData
+    name "Alarm State Data"
+    description "Alarm priority, condition code, annunciation state per IEC 60601-1-8"
+    level subsystem
+
+  def datatype CutoffCommandData
+    name "Cutoff Command Data"
+    description "Independent motor power cutoff command: assert/de-assert and source fault code"
+    level subsystem
+
+  def signal WatchdogKick
+    name "Watchdog Kick"
+    description "Periodic software kick to the hardware watchdog on the monitor board; absence triggers motor cutoff"
+    owner "Safety Team"
+    level subsystem
+    requires ref datatype MonitorHealthData
+    safetylevel SIL-4
+
+  def signal MotorCutoffCommand
+    name "Motor Cutoff Command"
+    description "Independent motor power cutoff command from monitor software to the cutoff relay driver on the monitor board"
+    owner "Safety Team"
+    level subsystem
+    requires ref datatype CutoffCommandData
+    safetylevel SIL-4
+
+  def signal MonitorAlarmDrive
+    name "Monitor Alarm Drive"
+    description "Alarm drive signal from monitor software to the independent buzzer and LED driver on the monitor board"
+    owner "Safety Team"
+    level subsystem
+    requires ref datatype AlarmStateData
+    safetylevel SIL-3
+
+  def signal MonitorHealth
+    name "Monitor Health"
+    description "Monitor self-test and health status broadcast (to system log and UI)"
+    owner "Safety Team"
+    level subsystem
+    requires ref datatype MonitorHealthData
+    safetylevel SIL-4
+
+  def operation MonitorSelfTestOp
+    name "Monitor Self-Test"
+    description "Power-up and runtime self-test of the independent monitor MCU, watchdog, cutoff relay, and alarm path"
+    owner "Safety Team"
+    level subsystem
+    requires ref datatype MonitorHealthData
+    safetylevel SIL-4

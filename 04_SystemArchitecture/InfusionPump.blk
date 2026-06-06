@@ -1,0 +1,112 @@
+use featureset InfusionPumpFeatures
+use block PumpController
+use block SafetyMonitor
+use block FluidSensors
+use block PumpMechanism
+use block UserInterface
+use block Communication
+use block PowerManagement
+use interfaceset InfusionPumpInterfaces
+use functionset InfusionPumpFunctions
+
+hdef block InfusionPump
+  name """Infusion Pump System Block"""
+  description """
+    Top-level system block for the electronic infusion pump. Delivers fluid/medication at a
+    controlled rate via a pumping mechanism, monitors the fluid path (air-in-line, occlusion,
+    flow), enforces dose limits via a drug library, independently monitors delivered dose,
+    annunciates prioritized alarms, and stops infusion on any safety fault. IEC 62304 Class C;
+    risk management per ISO 14971. Decomposes into seven subsystems.
+  """
+  designrationale """
+    The independent dose-error monitor and the safe-state controller run on a SafetyMonitor
+    subsystem separate from the PumpController, giving a two-channel architecture: a control
+    channel and an independent monitoring channel that can stop the pump if delivery deviates.
+    Free-flow protection and air-in-line detection are independent mechanical/sensor barriers.
+  """
+  owner """System Architecture Team"""
+  level system
+  safetylevel SIL-3
+  blocktype buildingblock
+  tags "infusion-pump", "IEC-62304-Class-C", "ISO-14971", "two-channel"
+  needs ref signal UserInput
+  needs ref signal DoseLimits
+  provides ref operation InfusionControlOp
+  provides ref operation SafeStateOp
+  provides ref signal AlarmSignal
+  provides ref signal PumpStatus
+  decomposesto ref block PumpController
+  decomposesto ref block SafetyMonitor
+  decomposesto ref block FluidSensors
+  decomposesto ref block PumpMechanism
+  decomposesto ref block UserInterface
+  decomposesto ref block Communication
+  decomposesto ref block PowerManagement
+  implements ref function InfusionControl
+  implements ref function DoseErrorMonitoring
+  implements ref function AlarmManagement
+  implements ref function SafeStateControl
+  implements ref function PumpActuation
+  enables ref feature InfusionDelivery
+  enables ref feature SafetySystem
+  enables ref feature PumpingMechanism
+
+  def characteristic FlowRateAccuracy
+    name """Flow Rate Accuracy"""
+    description """Delivery accuracy vs programmed rate per IEC 60601-2-24"""
+    chartype critical
+    unit """percent"""
+    nominalvalue """2.0"""
+    upperlimit """5.0"""
+    lowerlimit """0.0"""
+    tolerance """0.5"""
+    controlmethod """Gravimetric/volumetric trumpet-curve testing per IEC 60601-2-24"""
+    measuringequipment """Precision balance + flow analyzer"""
+    samplingplan """Type test + sample acceptance"""
+    inspectionfrequency """Design validation + batch"""
+    documentreference """IP-SPEC-001"""
+
+  def characteristic OcclusionAlarmThreshold
+    name """Occlusion Alarm Threshold"""
+    description """Downstream occlusion alarm pressure"""
+    chartype critical
+    unit """mmHg"""
+    nominalvalue """525.0"""
+    upperlimit """775.0"""
+    lowerlimit """300.0"""
+    tolerance """50.0"""
+    controlmethod """Occlusion test with calibrated pressure"""
+    measuringequipment """Pressure test rig"""
+    samplingplan """Type test"""
+    inspectionfrequency """Design validation"""
+    documentreference """IP-SPEC-002"""
+
+  def characteristic SafeStateStopTime
+    name """Safe-State Stop Time"""
+    description """Time from a safety fault to pump stopped"""
+    chartype critical
+    unit """ms"""
+    nominalvalue """200.0"""
+    upperlimit """500.0"""
+    lowerlimit """50.0"""
+    tolerance """20.0"""
+    controlmethod """Fault injection with motion capture"""
+    measuringequipment """Fault-injection rig + DAQ"""
+    samplingplan """100% functional"""
+    inspectionfrequency """Every unit"""
+    documentreference """IP-SPEC-003"""
+
+  def characteristic AirInLineSensitivity
+    name """Air-in-Line Sensitivity"""
+    description """Minimum detectable single air-bubble volume"""
+    chartype critical
+    unit """uL"""
+    nominalvalue """50.0"""
+    upperlimit """100.0"""
+    lowerlimit """20.0"""
+    tolerance """10.0"""
+    controlmethod """Calibrated air-bubble injection"""
+    measuringequipment """Air-in-line test rig"""
+    samplingplan """Type test + sample"""
+    inspectionfrequency """Design validation + batch"""
+    documentreference """IP-SPEC-004"""

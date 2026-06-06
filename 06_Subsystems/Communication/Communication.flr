@@ -1,0 +1,72 @@
+use functionset InfusionPumpFunctions
+use requirementset CommunicationRequirements
+use failureset InfusionPumpSystemFailures
+use block Communication
+use testset InfusionPumpSystemTests
+
+hdef failureset CommunicationFailures
+  name "Communication Subsystem FMEA"
+  description """
+    FMEA for the Communication subsystem. Covers drug-library data errors that can cause
+    dose-limit bypass (leading to over-infusion) and network-connectivity loss that prevents
+    library updates or auto-programming (leading to under-infusion or delayed therapy).
+    Failure modes propagate to the system-level InfusionPumpSystemFailures failureset.
+    """
+  owner "Reliability Engineering Team"
+  safetylevel SIL-3
+  level subsystem
+  timingreference ms
+  occursin ref block Communication
+  propagateto ref failureset InfusionPumpSystemFailures
+  tags "FMEA", "communication", "drug-library", "DERS", "connectivity"
+
+  def failuremode FM_COM_DrugLibraryError
+    name "Drug Library Data Error"
+    description """
+      The active drug library contains corrupted or incorrect hard/soft limits for one or more
+      drugs, causing the subsystem to enforce the wrong dose boundaries. A programmed dose
+      that exceeds the true safe limit is accepted, allowing potential over-infusion.
+    """
+    owner "Reliability Engineering Team"
+    failurerate 2.5e-7
+    severity 10
+    occurrence 2
+    detectability 3
+    actionpriority high
+    safetylevel SIL-3
+    faultdetectiontime 200
+    faulttolerancetime 1000
+    propagationdelay 100
+    recoverytime 0
+    effects ref failuremode FM_SYS_Overinfusion within 100
+    detectedby ref function DrugLibraryManagement within 200
+    mitigatedby ref function SafeStateControl within 800
+    testedby ref testcase TC_SYS_002
+    derivedfrom ref requirement COM_REQ_001
+    allocatedto ref block Communication
+
+  def failuremode FM_COM_NetworkLoss
+    name "Hospital Network Connectivity Loss"
+    description """
+      Loss of the Wi-Fi / hospital-network connection prevents receipt of drug-library updates
+      and HL7 auto-programming orders. The pump continues with the last validated library but
+      cannot receive updated limits or new orders, risking delayed or incorrect therapy (under-
+      infusion if auto-programming is the primary ordering workflow).
+    """
+    owner "Reliability Engineering Team"
+    failurerate 5.0e-5
+    severity 5
+    occurrence 4
+    detectability 2
+    actionpriority medium
+    safetylevel SIL-2
+    faultdetectiontime 5000
+    faulttolerancetime 30000
+    propagationdelay 1000
+    recoverytime 60000
+    effects ref failuremode FM_SYS_Underinfusion within 1000
+    detectedby ref function DrugLibraryManagement within 5000
+    mitigatedby ref function SafeStateControl within 30000
+    testedby ref testcase TC_SYS_002
+    derivedfrom ref requirement COM_REQ_004
+    allocatedto ref block Communication

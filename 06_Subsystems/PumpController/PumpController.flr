@@ -1,0 +1,82 @@
+use functionset InfusionPumpFunctions
+use requirementset PumpControllerRequirements
+use failureset InfusionPumpSystemFailures
+use block PumpController
+use testset InfusionPumpSystemTests
+
+hdef failureset PumpControllerFailures
+  name "Pump Controller FMEA"
+  description """
+    FMEA for the pump controller. Covers flow-rate errors, dose-calculation errors, and control
+    software faults, and their propagation to the system-level over/under-infusion conditions.
+    """
+  owner "Reliability Engineering Team"
+  safetylevel SIL-3
+  level subsystem
+  timingreference ms
+  occursin ref block PumpController
+  propagateto ref failureset InfusionPumpSystemFailures
+  tags "FMEA", "controller", "Class-C"
+
+  def failuremode FM_CTRL_RateError
+    name "Flow Rate Control Error"
+    description "Control loop delivers a higher-than-commanded flow rate"
+    owner "Reliability Engineering"
+    failurerate 3.0e-6
+    severity 10
+    occurrence 2
+    detectability 3
+    actionpriority high
+    safetylevel SIL-3
+    faultdetectiontime 200
+    faulttolerancetime 1000
+    propagationdelay 100
+    recoverytime 0
+    effects ref failuremode FM_SYS_Overinfusion within 100
+    detectedby ref function DoseErrorMonitoring within 200
+    mitigatedby ref function SafeStateControl within 800
+    testedby ref testcase TC_SYS_001
+    derivedfrom ref requirement CTRL_REQ_002
+    allocatedto ref block PumpController
+
+  def failuremode FM_CTRL_CalcError
+    name "Dose Calculation Error"
+    description "Incorrect rate computed from the programmed dose/concentration/weight"
+    owner "Reliability Engineering"
+    failurerate 2.0e-6
+    severity 10
+    occurrence 2
+    detectability 4
+    actionpriority high
+    safetylevel SIL-3
+    faultdetectiontime 200
+    faulttolerancetime 1000
+    propagationdelay 100
+    recoverytime 0
+    effects ref failuremode FM_SYS_Overinfusion within 100
+    detectedby ref function DoseErrorMonitoring within 200
+    mitigatedby ref function SafeStateControl within 800
+    testedby ref testcase TC_SYS_001
+    derivedfrom ref requirement CTRL_REQ_001
+    allocatedto ref block PumpController
+
+  def failuremode FM_CTRL_SoftwareFault
+    name "Control Software Fault"
+    description "Control software fault (hang, exception) halting or disrupting delivery"
+    owner "Reliability Engineering"
+    failurerate 4.0e-6
+    severity 7
+    occurrence 2
+    detectability 2
+    actionpriority medium
+    safetylevel SIL-2
+    faultdetectiontime 500
+    faulttolerancetime 5000
+    propagationdelay 200
+    recoverytime 0
+    effects ref failuremode FM_SYS_Underinfusion within 200
+    detectedby ref function DoseErrorMonitoring within 500
+    mitigatedby ref function AlarmManagement within 2000
+    testedby ref testcase TC_SYS_006
+    derivedfrom ref requirement CTRL_REQ_004
+    allocatedto ref block PumpController

@@ -1,0 +1,83 @@
+use block FluidSensors
+use interfaceset FluidSensorsInterfaces
+
+hdef block SENS_PressureSensor
+  name """Dual Occlusion Pressure Sensor"""
+  description """
+    Dual-transducer pressure sensing sub-block for upstream and downstream occlusion detection.
+    Two piezoresistive MEMS pressure transducers are mounted in fluidic couplers positioned
+    upstream of the pump mechanism and downstream toward the patient. Each transducer drives a
+    12-bit ADC channel; calibration coefficients (offset, gain, temperature compensation) are
+    stored in on-board non-volatile memory. The signal-processing layer computes pressure in
+    mmHg, applies the alarm threshold, and asserts OcclusionStatus. Detects both upstream back-
+    pressure rise (pump-side occlusion) and downstream pressure loss (patient-side occlusion).
+    Designed under IEC 60601-1 and IEC 60601-2-24 occlusion requirements.
+  """
+  owner """Sensor Hardware Team"""
+  level component
+  safetylevel SIL-3
+  blocktype component
+  tags "occlusion", "pressure-sensor", "dual-transducer", "hardware", "IEC-60601"
+  provides ref signal UpstreamPressureSignal
+  provides ref signal DownstreamPressureSignal
+  decomposedfrom ref block FluidSensors
+
+  def characteristic PressureMeasurementRange
+    name """Pressure Measurement Range"""
+    description """Full-scale measurement range of each pressure transducer channel"""
+    chartype critical
+    unit """mmHg"""
+    nominalvalue """500.0"""
+    upperlimit """1000.0"""
+    lowerlimit """-150.0"""
+    tolerance """10.0"""
+    controlmethod """Calibration over full range vs. reference dead-weight tester"""
+    measuringequipment """Dead-weight pressure tester + calibrated reference transducer"""
+    samplingplan """100% calibration at manufacture"""
+    inspectionfrequency """Every unit"""
+    documentreference """IP-SENS-HW-005"""
+
+  def characteristic PressureAccuracy
+    name """Pressure Measurement Accuracy"""
+    description """Accuracy of each transducer channel after calibration at 25 degC"""
+    chartype critical
+    unit """mmHg"""
+    nominalvalue """5.0"""
+    upperlimit """10.0"""
+    lowerlimit """0.0"""
+    tolerance """1.0"""
+    controlmethod """Post-calibration accuracy verification vs. reference"""
+    measuringequipment """Calibrated reference pressure transducer"""
+    samplingplan """100% acceptance"""
+    inspectionfrequency """Every unit"""
+    documentreference """IP-SENS-HW-006"""
+
+  def characteristic OcclusionAlarmPressure
+    name """Occlusion Alarm Assertion Pressure"""
+    description """Pressure threshold at which the OcclusionStatus alarm is asserted on the downstream channel"""
+    chartype critical
+    unit """mmHg"""
+    nominalvalue """525.0"""
+    upperlimit """775.0"""
+    lowerlimit """300.0"""
+    tolerance """25.0"""
+    controlmethod """Calibrated pressure ramp test with logged OcclusionStatus latency"""
+    measuringequipment """Pressure test rig + DAQ"""
+    samplingplan """Type test"""
+    inspectionfrequency """Design validation"""
+    documentreference """IP-SENS-HW-007"""
+
+  def characteristic TransducerOperatingTemperature
+    name """Transducer Operating Temperature Range"""
+    description """Ambient temperature range over which accuracy specification is maintained"""
+    chartype significant
+    unit """degC"""
+    nominalvalue """25.0"""
+    upperlimit """40.0"""
+    lowerlimit """15.0"""
+    tolerance """2.0"""
+    controlmethod """Accuracy measurement at temperature extremes in environmental chamber"""
+    measuringequipment """Environmental chamber + calibrated reference transducer"""
+    samplingplan """Type test"""
+    inspectionfrequency """Design validation"""
+    documentreference """IP-SENS-HW-008"""

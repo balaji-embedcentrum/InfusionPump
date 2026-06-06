@@ -1,0 +1,84 @@
+use functionset InfusionPumpFunctions
+use requirementset InfusionPumpSystemRequirements
+use block Communication
+use configset InfusionPumpFeatures_Config
+
+hdef requirementset CommunicationRequirements
+  name "Communication Subsystem Requirements"
+  description """
+    Subsystem-level requirements for the Communication subsystem, refining the infusion pump
+    system requirements SYS_REQ_003 (dose error reduction) and SYS_REQ_012 (connectivity and
+    auto-programming) and allocated to the Communication block. Further refined by IEC 62304
+    software and IEC 60601 hardware requirements.
+    """
+  owner "Clinical Software Team"
+  safetylevel SIL-3
+  level subsystem
+  tags "communication", "drug-library", "DERS", "connectivity", "subsystem-requirements"
+
+  def requirement COM_REQ_001
+    name "Drug Library Hard Limit Enforcement"
+    description "The Communication subsystem SHALL enforce drug-library hard dose limits at programming and SHALL reject any programmed value that exceeds the hard limit for the selected drug/concentration."
+    rationale "Hard limits are the primary programmable-dose-error barrier; over-ride is prohibited."
+    verificationcriteria "Integration test: attempt to program above each drug's hard limit and confirm rejection."
+    reqtype safety
+    status approved
+    safetylevel SIL-3
+    level subsystem
+    refinedfrom ref requirement SYS_REQ_003
+    implements ref function DrugLibraryManagement
+    allocatedto ref block Communication
+
+  def requirement COM_REQ_002
+    name "Drug Library Soft Limit Warning"
+    description "The Communication subsystem SHALL issue a clinician override-required alert when a programmed value exceeds the soft limit but is within the hard limit."
+    rationale "Soft limits provide a secondary warning layer requiring a deliberate override, reducing programming errors."
+    verificationcriteria "Integration test: program a value between soft and hard limits; confirm alert and override flow."
+    reqtype functional
+    status approved
+    safetylevel SIL-3
+    level subsystem
+    refinedfrom ref requirement SYS_REQ_003
+    implements ref function DrugLibraryManagement
+    allocatedto ref block Communication
+
+  def requirement COM_REQ_003
+    name "Signed Drug Library Integrity"
+    description "The Communication subsystem SHALL only activate a drug library that passes cryptographic signature verification (RSA-2048 or higher) against the manufacturer-provisioned trust anchor."
+    rationale "Prevents acceptance of corrupted or maliciously altered library files."
+    verificationcriteria "Test with valid, tampered, and revoked-key library packages; only valid packages activate."
+    reqtype safety
+    status approved
+    safetylevel SIL-3
+    level subsystem
+    refinedfrom ref requirement SYS_REQ_003
+    implements ref function DrugLibraryManagement
+    allocatedto ref block Communication
+
+  def requirement COM_REQ_004
+    name "Secure Network Transport"
+    description "The Communication subsystem SHALL use TLS 1.3 with mutual certificate authentication for all hospital-network sessions; sessions SHALL be terminated and alarmed on certificate failure."
+    rationale "IEC 80001-1 network-risk control: prevents man-in-the-middle injection of invalid library or orders."
+    verificationcriteria "Penetration test with expired, revoked, and self-signed certificates confirms rejection."
+    reqtype nonfunctional
+    status approved
+    safetylevel SIL-2
+    level subsystem
+    refinedfrom ref requirement SYS_REQ_012
+    implements ref function NetworkCommunication
+    allocatedto ref block Communication
+    when ref config c_Connectivity
+
+  def requirement COM_REQ_005
+    name "HL7 Auto-Programming Validation"
+    description "The Communication subsystem SHALL validate received HL7 v2 / FHIR medication orders against the active drug library before presenting them for clinician confirmation; orders failing validation SHALL be discarded with an alert."
+    rationale "Auto-programming reduces manual entry errors; validation against the library maintains the hard-limit barrier."
+    verificationcriteria "Test with valid, out-of-limit, and malformed HL7 messages; only valid orders reach the confirmation screen."
+    reqtype functional
+    status approved
+    safetylevel SIL-2
+    level subsystem
+    refinedfrom ref requirement SYS_REQ_012
+    implements ref function NetworkCommunication
+    allocatedto ref block Communication
+    when ref config c_Connectivity

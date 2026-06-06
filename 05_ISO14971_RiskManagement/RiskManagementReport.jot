@@ -1,0 +1,40 @@
+hdef jotx RiskManagementReport
+
+  title "Infusion Pump — Risk Management Report (ISO 14971)"
+  icon "🛡️"
+  type root
+
+  def heading h_title
+    text "Risk Management Summary (ISO 14971)"
+    level 1
+
+  def paragraph p_intro
+    text """Narrative companion to the ISO 14971 work products: the hazard analysis in [InfusionPumpHazards.haz](InfusionPumpHazards.haz), risk control objectives in [InfusionPumpRiskControls.sgl](InfusionPumpRiskControls.sgl), risk control measures in [RiskControlMeasures.sam](RiskControlMeasures.sam), system FMEA in [InfusionPumpSystemFMEA.flr](InfusionPumpSystemFMEA.flr), and fault trees [Overinfusion.fta](Overinfusion.fta) / [AirEmbolism.fta](AirEmbolism.fta)."""
+
+  def properties p_meta
+    def prop pm1
+      key "Document ID"
+      value "IP-RMF-001"
+      type "text"
+    def prop pm2
+      key "Process"
+      value "ISO 14971 Risk Management"
+      type "text"
+    def prop pm3
+      key "Software Safety Class"
+      value "IEC 62304 Class C"
+      type "text"
+
+  def heading h_hazards
+    text "Principal Hazards"
+    level 2
+
+  def paragraph p_hazards
+    text """Over-infusion, air embolism, and uncontrolled free-flow are the potentially-fatal (Class C) hazards; under-infusion and undetected occlusion are serious. Software contributing to these is IEC 62304 Class C."""
+
+  def heading h_controls
+    text "Risk Control Strategy"
+    level 2
+
+  def paragraph p_controls
+    text """Layered independent barriers: the drug library prevents dose-entry errors; an independent dose monitor (separate from the control channel) stops over/under-delivery; the air-in-line sensor and anti-free-flow mechanism are independent hardware barriers; the alarm system ensures clinician awareness; and the safe-stop control halts infusion on any safety fault. The fault trees show the two-channel design yields minimal cut sets of size >= 2 for over-infusion and air embolism."""

@@ -1,0 +1,23 @@
+use failureset InfusionPumpSystemFailures
+use failureset FluidSensorsFailures
+use failureset SafetyMonitorFailures
+
+hdef faulttree AirEmbolismFTA
+  name "Air Embolism Fault Tree"
+  description """
+    Fault tree for the top event 'Air Embolism'. Air is infused only if air is present in the
+    line AND the air-in-line detection / safe-stop fails to remove it before delivery — an AND
+    of an air source and a barrier failure.
+    """
+  owner "Risk Management Team"
+  safetylevel SIL-3
+  tags "FTA", "air-embolism", "Class-C"
+  topevent ref failuremode FM_SYS_AirEmbolism
+
+  def gate TopAND
+    name "Air Infused"
+    description "Air present AND the protective barrier fails"
+    gatetype and
+    input ref failuremode FM_SENS_AirDetectFail
+    input ref failuremode FM_MON_MonitorFail
+    output ref failuremode FM_SYS_AirEmbolism

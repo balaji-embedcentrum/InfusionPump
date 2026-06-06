@@ -1,0 +1,34 @@
+use block PumpController
+use interfaceset PumpControllerInterfaces
+
+hdef block PumpController_Board
+  name """Pump Controller Board"""
+  description """
+    The controller-board hardware of the pump controller, developed with IEC 60601-1 electrical
+    safety: microcontroller with memory protection and watchdog, motor drive with current
+    monitoring, encoder interface, and patient-isolation barriers.
+  """
+  owner """Controller Hardware Team"""
+  level component
+  safetylevel SIL-3
+  blocktype component
+  tags "hardware", "controller-board", "IEC-60601"
+  needs ref signal MotorDriveSignal
+  provides ref signal ControllerHealth
+  provides ref operation ControllerSelfTest
+  decomposedfrom ref block PumpController
+
+  def characteristic LeakageCurrent
+    name """Patient Leakage Current"""
+    description """Patient leakage current per IEC 60601-1"""
+    chartype critical
+    unit """uA"""
+    nominalvalue """10.0"""
+    upperlimit """100.0"""
+    lowerlimit """0.0"""
+    tolerance """5.0"""
+    controlmethod """IEC 60601-1 leakage current test"""
+    measuringequipment """Medical safety analyzer"""
+    samplingplan """100% acceptance"""
+    inspectionfrequency """Every unit"""
+    documentreference """IP-CTRL-HW-001"""

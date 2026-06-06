@@ -1,0 +1,121 @@
+use block InfusionPump
+use block MECH_PumpAssembly
+use block MECH_AntiFreeFlow
+use interfaceset InfusionPumpInterfaces
+use interfaceset PumpMechanismInterfaces
+use functionset InfusionPumpFunctions
+use requirementset InfusionPumpSystemRequirements
+use featureset InfusionPumpFeatures
+
+hdef block PumpMechanism
+  name """Pump Mechanism Subsystem"""
+  description """
+    The electromechanical pumping subsystem of the infusion pump. Houses the peristaltic
+    finger/cam or syringe lead-screw drive, the stepper motor and optical encoder, and the
+    passive spring-loaded anti-free-flow (AFF) clamp. Receives motor-drive commands from the
+    PumpController, converts them to controlled fluid displacement, returns position feedback and
+    cumulative delivered-volume to the controller, and passively occludes the administration-set
+    tubing whenever the set is not actively loaded and driven — preventing uncontrolled gravity
+    free-flow. IEC 62304 Class C hardware channel; ISO 14971 risk controls SO03 (free-flow) and
+    SO05 (dose accuracy) reside here. No software executes in this subsystem.
+  """
+  designrationale """
+    A passive (spring-return) AFF clamp is chosen so that power loss or control failure defaults
+    to the safe clamped state. The stepper motor with quadrature encoder provides deterministic
+    displacement per step, enabling volumetric accuracy without closed-loop flow sensing in the
+    mechanism itself. The lead-screw or finger-cam geometry translates rotary motor steps to a
+    linear displacement of the tubing/plunger, giving a known mL per revolution that is
+    calibrated at manufacture. The AFF clamp is mechanically interlocked with the door/set-holder
+    so that removing the administration set automatically releases the motor load and allows the
+    clamp spring to close.
+  """
+  owner """Mechanical Engineering Team"""
+  level subsystem
+  safetylevel SIL-3
+  blocktype component
+  tags "pump-mechanism", "electromechanical", "anti-free-flow", "IEC-62304-Class-C", "hardware"
+  needs ref signal MotorCommand
+  provides ref signal PumpPosition
+  provides ref signal DeliveredVolume
+  provides ref signal PumpStatus
+  decomposedfrom ref block InfusionPump
+  decomposesto ref block MECH_PumpAssembly
+  decomposesto ref block MECH_AntiFreeFlow
+  implements ref function PumpActuation
+  implements ref function FreeFlowPrevention
+  enables ref feature PumpingMechanism
+  derivedfrom ref requirement SYS_REQ_001
+  derivedfrom ref requirement SYS_REQ_006
+
+  def characteristic VolumericAccuracy
+    name """Volumetric Delivery Accuracy"""
+    description """
+      Delivery accuracy relative to programmed volume over the specified flow-rate range,
+      measured gravimetrically per IEC 60601-2-24 trumpet-curve method.
+    """
+    chartype critical
+    unit """percent"""
+    nominalvalue """2.0"""
+    upperlimit """5.0"""
+    lowerlimit """0.0"""
+    tolerance """0.5"""
+    controlmethod """Gravimetric trumpet-curve test per IEC 60601-2-24"""
+    measuringequipment """Precision balance (resolution 0.001 g) + flow analyser"""
+    samplingplan """Type test + batch acceptance (AQL 1.0)"""
+    inspectionfrequency """Design validation + each production batch"""
+    documentreference """IP-MECH-001"""
+
+  def characteristic StepperResolution
+    name """Stepper Motor Step Resolution"""
+    description """
+      Minimum angular resolution per micro-step, governing the minimum fluid-displacement
+      increment of the pump assembly.
+    """
+    chartype critical
+    unit """arc-min"""
+    nominalvalue """1.125"""
+    upperlimit """2.25"""
+    lowerlimit """0.5"""
+    tolerance """0.05"""
+    controlmethod """Step-angle measurement with precision rotary encoder"""
+    measuringequipment """Reference rotary encoder (>16-bit) + oscilloscope"""
+    samplingplan """Type test"""
+    inspectionfrequency """Design validation"""
+    documentreference """IP-MECH-002"""
+
+  def characteristic AFFClampForce
+    name """Anti-Free-Flow Clamp Closing Force"""
+    description """
+      Spring closing force on the administration-set tubing when the AFF clamp is in the
+      passive (safe) closed state. Must fully occlude the tubing against the rated line pressure
+      without set damage.
+    """
+    chartype critical
+    unit """N"""
+    nominalvalue """8.0"""
+    upperlimit """12.0"""
+    lowerlimit """5.0"""
+    tolerance """0.5"""
+    controlmethod """Load-cell measurement of clamp-closure force on reference tubing"""
+    measuringequipment """Calibrated load cell + tubing flow leak test"""
+    samplingplan """100% production inspection"""
+    inspectionfrequency """Every unit"""
+    documentreference """IP-MECH-003"""
+
+  def characteristic AFFResponseTime
+    name """Anti-Free-Flow Clamp Actuation Time"""
+    description """
+      Time from administration-set release (door open or set removal) to full tubing occlusion
+      by the AFF spring clamp.
+    """
+    chartype critical
+    unit """ms"""
+    nominalvalue """150.0"""
+    upperlimit """300.0"""
+    lowerlimit """50.0"""
+    tolerance """20.0"""
+    controlmethod """High-speed camera + flow-stop verification on test rig"""
+    measuringequipment """High-speed camera (500 fps) + calibrated flow sensor"""
+    samplingplan """Type test + sample"""
+    inspectionfrequency """Design validation + batch"""
+    documentreference """IP-MECH-004"""

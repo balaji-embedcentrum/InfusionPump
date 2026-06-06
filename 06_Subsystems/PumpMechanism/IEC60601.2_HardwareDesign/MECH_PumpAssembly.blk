@@ -1,0 +1,100 @@
+use block PumpMechanism
+use interfaceset PumpMechanismInterfaces
+
+hdef block MECH_PumpAssembly
+  name """Pump Assembly — Drive Train and Motor"""
+  description """
+    The core electromechanical drive sub-block of the PumpMechanism. Implements peristaltic
+    finger/cam actuation (for large-volume IV sets) or syringe lead-screw drive (for precision
+    low-volume delivery), driven by a bipolar NEMA 17 stepper motor operating in 1/16 micro-step
+    mode. An optical quadrature encoder (1000 CPR) on the motor shaft measures angular
+    displacement, from which cumulative fluid volume is computed using the calibrated stroke
+    volume constant. The drive circuit receives four-phase PWM excitation words via the
+    MotorPhaseSignal, returns encoder pulses via EncoderSignal, and forwards computed
+    displacement via MechanismDisplacementSignal. Power electronics include per-phase current
+    limiting to protect the motor against stall damage. IEC 60601-1 creepage/clearance isolation
+    barriers separate mains-derived motor supply from the signal ground plane.
+  """
+  owner """Mechanical Engineering Team"""
+  level component
+  safetylevel SIL-3
+  blocktype component
+  tags "pump-assembly", "stepper-motor", "encoder", "peristaltic", "syringe-drive", "hardware"
+  needs ref signal MotorPhaseSignal
+  provides ref signal EncoderSignal
+  provides ref signal MechanismDisplacementSignal
+  decomposedfrom ref block PumpMechanism
+
+  def characteristic StrokeVolume
+    name """Stroke Volume per Motor Revolution"""
+    description """
+      Calibrated fluid displacement per full motor revolution of the pumping element
+      (one finger-cam cycle for peristaltic, or one lead-screw pitch for syringe drive).
+      Established at manufacture and stored in non-volatile calibration memory.
+    """
+    chartype critical
+    unit """uL/rev"""
+    nominalvalue """25.0"""
+    upperlimit """27.5"""
+    lowerlimit """22.5"""
+    tolerance """0.5"""
+    controlmethod """Gravimetric calibration: drive 100 revolutions, weigh delivered volume"""
+    measuringequipment """Precision balance (resolution 0.001 g), calibrated syringe reference"""
+    samplingplan """100% production calibration"""
+    inspectionfrequency """Every unit at manufacture"""
+    documentreference """IP-MECH-HW-001"""
+
+  def characteristic MotorPhaseCurrent
+    name """Stepper Motor Phase Drive Current"""
+    description """
+      Nominal RMS phase current delivered to each motor winding by the drive circuit.
+      Sets the holding torque and influences thermal dissipation; must remain within the
+      motor winding rated current under worst-case 40 degC ambient.
+    """
+    chartype critical
+    unit """mA"""
+    nominalvalue """800.0"""
+    upperlimit """1000.0"""
+    lowerlimit """600.0"""
+    tolerance """50.0"""
+    controlmethod """Current probe measurement on each winding during motor stall at max load"""
+    measuringequipment """Calibrated current probe + oscilloscope"""
+    samplingplan """Type test"""
+    inspectionfrequency """Design validation"""
+    documentreference """IP-MECH-HW-002"""
+
+  def characteristic EncoderCountsPerRev
+    name """Encoder Resolution"""
+    description """
+      Quadrature encoder counts per motor shaft revolution (A and B edges combined).
+      Determines the minimum angular position increment reported via EncoderSignal.
+    """
+    chartype significant
+    unit """counts/rev"""
+    nominalvalue """4000.0"""
+    upperlimit """4100.0"""
+    lowerlimit """3900.0"""
+    tolerance """10.0"""
+    controlmethod """Index-pulse count over 10 complete revolutions"""
+    measuringequipment """High-resolution counter timer"""
+    samplingplan """Type test"""
+    inspectionfrequency """Design validation"""
+    documentreference """IP-MECH-HW-003"""
+
+  def characteristic BacklashAngle
+    name """Drive Train Backlash"""
+    description """
+      Total angular backlash in the gear train or lead-screw assembly, measured at the
+      output shaft. Excessive backlash contributes directly to volumetric dead-band error.
+    """
+    chartype critical
+    unit """arc-min"""
+    nominalvalue """2.0"""
+    upperlimit """5.0"""
+    lowerlimit """0.0"""
+    tolerance """0.5"""
+    controlmethod """Dial-gauge backlash measurement with locked input"""
+    measuringequipment """Precision dial gauge (0.001 mm resolution) + fixed reference fixture"""
+    samplingplan """Type test + sample acceptance"""
+    inspectionfrequency """Design validation + incoming inspection of gear lots"""
+    documentreference """IP-MECH-HW-004"""

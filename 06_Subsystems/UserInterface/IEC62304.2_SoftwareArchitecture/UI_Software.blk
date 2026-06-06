@@ -1,0 +1,19 @@
+use block UserInterface
+use functionset InfusionPumpFunctions
+
+hdef block UI_Software
+  name """User Interface Software"""
+  description """
+    The software element of the UserInterface subsystem, developed to IEC 62304 Class C.
+    Contains the input event handler (touch and keypad), the two-step confirmation state
+    machine for safety-critical entries, the display rendering engine, the drug-library prompt
+    manager, and the IEC 60601-1-8 alarm overlay renderer.
+  """
+  owner """UI Software Team"""
+  level module
+  safetylevel SIL-2
+  blocktype component
+  tags "software", "ui", "IEC-62304-Class-C", "IEC-62366", "IEC-60601-1-8"
+  decomposedfrom ref block UserInterface
+  implements ref function UserInputHandling
+  implements ref function DisplayManagement

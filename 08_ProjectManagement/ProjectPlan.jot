@@ -1,0 +1,33 @@
+hdef jotx ProjectPlan
+
+  title "Infusion Pump MBSE Digital Twin — Project Plan (Summary)"
+  icon "📋"
+  type root
+
+  def heading h_title
+    text "Infusion Pump Project Plan (Summary)"
+    level 1
+
+  def paragraph p_note
+    text """**Note:** an intentionally brief snapshot. Sprint/program records age quickly — treat the structured model (user needs, requirements, architecture, risk management, verification) as the source of truth."""
+
+  def heading h_scope
+    text "Scope"
+    level 2
+
+  def paragraph p_scope
+    text """A full MBSE digital twin of an electronic infusion pump developed to IEC 62304 Safety Class C with risk management per ISO 14971: clinical user needs and regulatory requirements, system requirements and architecture, the ISO 14971 risk management, seven subsystems with IEC 62304 software / IEC 60601 hardware split, and verification & validation."""
+
+  def heading h_standards
+    text "Standards Basis"
+    level 2
+
+  def paragraph p_standards
+    text """IEC 62304 (software, Class C), ISO 14971 (risk management), IEC 60601-1 (basic safety), IEC 60601-2-24 (infusion pumps), IEC 60601-1-8 (alarms), IEC 62366-1 (usability), FDA 21 CFR 820 / EU MDR (quality system)."""
+
+  def heading h_org
+    text "Team"
+    level 2
+
+  def paragraph p_org
+    text """An AI engineering organization (see [InfusionPumpAgents.agt](InfusionPumpAgents.agt)): Program Lead, Risk Manager, Software Engineer, Hardware Engineer, Human Factors Engineer, and Verification Engineer."""

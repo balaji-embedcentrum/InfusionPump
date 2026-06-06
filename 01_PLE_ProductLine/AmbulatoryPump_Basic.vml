@@ -1,0 +1,47 @@
+use featureset InfusionPumpFeatures
+
+hdef variantset AmbulatoryPump_Basic
+  name "Ambulatory Pump Variant (Class B, Standalone)"
+  description """
+    Compact ambulatory syringe pump for sub-acute/home settings. Air-in-line and occlusion
+    monitoring, all safety functions, continuous and bolus delivery, IEC 62304 Class B,
+    standalone (no connectivity), mains plus battery.
+    """
+  owner "Product Engineering"
+  tags "ambulatory", "syringe", "class-b", "standalone"
+
+  extends ref feature CoreFunctions mandatory selected
+    extends ref feature InfusionDelivery mandatory selected
+    extends ref feature PumpingMechanism mandatory selected
+      extends ref feature PumpType mandatory selected
+        extends ref feature PeristalticPump alternative
+        extends ref feature SyringePump alternative selected
+    extends ref feature FluidMonitoring mandatory selected
+      extends ref feature AirInLineSensor mandatory selected
+      extends ref feature OcclusionSensor mandatory selected
+      extends ref feature FlowSensor optional
+    extends ref feature SafetySystem mandatory selected
+      extends ref feature DoseErrorReduction mandatory selected
+      extends ref feature IndependentDoseMonitor mandatory selected
+      extends ref feature AlarmSystem mandatory selected
+      extends ref feature FreeFlowProtection mandatory selected
+    extends ref feature ClinicianUI mandatory selected
+
+  extends ref feature DeliveryModes mandatory selected
+    extends ref feature ContinuousMode or selected
+    extends ref feature BolusMode or selected
+    extends ref feature IntermittentMode or
+
+  extends ref feature DeviceClass mandatory selected
+    extends ref feature SafetyClass mandatory selected
+      extends ref feature ClassC alternative
+      extends ref feature ClassB alternative selected
+
+  extends ref feature Connectivity optional
+    extends ref feature WiFiConnectivity optional
+    extends ref feature EHRIntegration optional
+    extends ref feature AutoProgramming optional
+
+  extends ref feature Power mandatory selected
+    extends ref feature MainsPower mandatory selected
+    extends ref feature BatteryBackup mandatory selected

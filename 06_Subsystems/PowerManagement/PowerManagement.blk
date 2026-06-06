@@ -1,0 +1,81 @@
+use block InfusionPump
+use block PWR_SupplyBoard
+use interfaceset InfusionPumpInterfaces
+use interfaceset PowerManagementInterfaces
+use functionset InfusionPumpFunctions
+use requirementset InfusionPumpSystemRequirements
+use featureset InfusionPumpFeatures
+
+hdef block PowerManagement
+  name """Power Management Subsystem"""
+  description """
+    The infusion pump's power management subsystem providing medical-grade mains power supply
+    and Li-ion battery backup. Implements seamless mains-to-battery and battery-to-mains
+    transfer, battery state-of-charge monitoring, low-battery and power-loss alarming, and
+    supplies all regulated DC rails to the subsystems. Developed to IEC 60601-1 (2 MOPP
+    isolation) and ISO 14971 risk-management.
+  """
+  designrationale """
+    Medical-grade isolation (2 MOPP per IEC 60601-1) between mains and patient-connected
+    circuits ensures patient leakage current remains below 100 µA under single-fault conditions.
+    A Li-ion battery with hardware gas-gauge and independent over-voltage/over-current protection
+    provides multi-hour runtime and a seamless (<20 ms) transfer on mains loss so therapy is
+    never interrupted. A dedicated battery-management IC prevents over-charge and deep discharge,
+    extending battery service life and mitigating thermal runaway risk.
+  """
+  owner """Power Hardware Team"""
+  level subsystem
+  safetylevel SIL-2
+  blocktype component
+  tags "power", "hardware", "IEC-60601-1", "battery", "mains"
+  provides ref signal PowerStatus
+  decomposedfrom ref block InfusionPump
+  decomposesto ref block PWR_SupplyBoard
+  implements ref function PowerSupplyManagement
+  enables ref feature Power
+  derivedfrom ref requirement SYS_REQ_011
+
+  def characteristic MainsTransferTime
+    name """Mains-to-Battery Transfer Time"""
+    description """Maximum time for seamless switchover from mains to battery on mains loss"""
+    chartype critical
+    unit """ms"""
+    nominalvalue """10.0"""
+    upperlimit """20.0"""
+    lowerlimit """0.0"""
+    tolerance """2.0"""
+    controlmethod """Mains-interruption test with oscilloscope capture of output rail"""
+    measuringequipment """Oscilloscope + mains-interruption switch"""
+    samplingplan """Type test"""
+    inspectionfrequency """Design validation"""
+    documentreference """IP-PWR-001"""
+
+  def characteristic BatteryRuntime
+    name """Battery Runtime at Full Load"""
+    description """Minimum battery runtime at maximum pump load (all subsystems active)"""
+    chartype critical
+    unit """min"""
+    nominalvalue """240.0"""
+    upperlimit """999.0"""
+    lowerlimit """240.0"""
+    tolerance """10.0"""
+    controlmethod """Full-load battery discharge test at 25 °C"""
+    measuringequipment """Electronic load + battery capacity meter"""
+    samplingplan """Type test + batch sample"""
+    inspectionfrequency """Design validation + annual batch"""
+    documentreference """IP-PWR-002"""
+
+  def characteristic LeakageCurrentMains
+    name """Earth Leakage Current (Mains On)"""
+    description """Earth leakage current per IEC 60601-1 clause 8.7 under normal and single-fault conditions"""
+    chartype critical
+    unit """uA"""
+    nominalvalue """50.0"""
+    upperlimit """500.0"""
+    lowerlimit """0.0"""
+    tolerance """10.0"""
+    controlmethod """IEC 60601-1 leakage current measurement with medical safety analyzer"""
+    measuringequipment """Medical safety analyzer (e.g. Rigel 288+)"""
+    samplingplan """100% acceptance"""
+    inspectionfrequency """Every unit"""
+    documentreference """IP-PWR-003"""

@@ -1,0 +1,58 @@
+use requirementset InfusionPumpSystemRequirements
+use failureset InfusionPumpSystemFailures
+use safetygoalset InfusionPumpRiskControls
+
+hdef dashboard RiskManagementDashboard
+  name "Infusion Pump Risk Management Dashboard — ISO 14971"
+  description """
+    Risk-management dashboard for the infusion pump. Tracks safety-class requirement coverage,
+    risk control objectives, and system-level FMEA metrics for the risk-management review.
+    """
+  owner "Risk Management Team"
+  version "1.0"
+  grid 4x3
+
+  def metric SIL3_Count
+    name "SIL-3 (Class C) Requirements"
+    type count
+    source requirementset InfusionPumpSystemRequirements
+    where safetylevel = SIL-3
+
+  def metric SIL2_Count
+    name "SIL-2 (Class B) Requirements"
+    type count
+    source requirementset InfusionPumpSystemRequirements
+    where safetylevel = SIL-2
+
+  def metric RiskControlCount
+    name "Risk Control Objectives"
+    type count
+    source safetygoalset InfusionPumpRiskControls
+
+  def metric SystemFailureModes
+    name "System Failure Modes"
+    type count
+    source failureset InfusionPumpSystemFailures
+
+  def metric MaxSeverity
+    name "Max Severity"
+    type max
+    property severity
+    source failureset InfusionPumpSystemFailures
+
+  def chart SeverityDistribution
+    name "System FMEA Severity Distribution"
+    type bar
+    xaxis "Severity"
+    yaxis "Failure Modes"
+    span 1x2
+    source failureset InfusionPumpSystemFailures
+    groupby severity
+
+  def table RiskControlTable
+    name "Risk Control Objectives and SIL"
+    description "Risk control objectives with SIL classification"
+    span 1x2
+    source safetygoalset InfusionPumpRiskControls
+    orderby identifier asc
+    columns identifier, name, safetylevel

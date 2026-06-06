@@ -1,0 +1,54 @@
+use requirementset CommunicationRequirements
+use block COM_Module
+use configset InfusionPumpFeatures_Config
+
+hdef requirementset COM_HardwareReqs
+  name "Communication Hardware Requirements (IEC 60601)"
+  description """
+    Hardware requirements for the Communication module (COM_Module), refining the Communication
+    subsystem requirements with IEC 60601-1 electrical safety and IEC 60601-1-2 EMC. Covers
+    the Wi-Fi radio module, antenna, and isolation from safety-critical circuitry.
+    Allocated to the COM_Module block.
+    """
+  owner "Connectivity Hardware Team"
+  safetylevel SIL-2
+  level component
+  tags "communication", "hardware-requirements", "IEC-60601", "IEC-80001", "Wi-Fi"
+
+  def requirement COM_HWREQ_001
+    name "Wi-Fi Module IEC 60601-1-2 EMC Compliance"
+    description "The COM_Module SHALL comply with IEC 60601-1-2 emission and immunity requirements for intentional radiators in the healthcare environment; the Wi-Fi transmit power and frequency plan SHALL be verified by an accredited RF/EMC laboratory."
+    rationale "Radio emissions must not interfere with other medical equipment; immunity ensures the pump operates correctly in the hospital RF environment."
+    verificationcriteria "EMC test report per IEC 60601-1-2 (4th edition) for all supported Wi-Fi bands."
+    reqtype hardware
+    status approved
+    safetylevel SIL-2
+    level component
+    refinedfrom ref requirement COM_REQ_004
+    allocatedto ref block COM_Module
+    when ref config c_Connectivity
+
+  def requirement COM_HWREQ_002
+    name "Galvanic Isolation from Safety-Critical Circuits"
+    description "The COM_Module SHALL be galvanically isolated from all patient-connected and safety-critical circuits; creepage and clearance distances SHALL meet IEC 60601-1 requirements for the applied voltage and pollution degree."
+    rationale "Prevents conducted interference from the network module from propagating to safety-critical control paths or patient-connected circuits."
+    verificationcriteria "Dielectric withstand and leakage current tests per IEC 60601-1 Section 8.7 / 8.8."
+    reqtype hardware
+    status approved
+    safetylevel SIL-2
+    level component
+    refinedfrom ref requirement COM_REQ_004
+    allocatedto ref block COM_Module
+    when ref config c_Connectivity
+
+  def requirement COM_HWREQ_003
+    name "Secure Element for Trust-Anchor Storage"
+    description "The COM_Module SHALL incorporate a hardware secure element or TPM-equivalent for storing the manufacturer's drug-library trust-anchor public key and the device TLS client certificate; the stored key material SHALL be non-extractable."
+    rationale "Hardware protection of the trust anchor prevents software-only attacks from substituting a rogue public key, which would allow activation of an unsigned library."
+    verificationcriteria "Security review confirms key non-extractability; functional test confirms library signature verification uses the stored key."
+    reqtype hardware
+    status approved
+    safetylevel SIL-3
+    level component
+    refinedfrom ref requirement COM_REQ_003
+    allocatedto ref block COM_Module

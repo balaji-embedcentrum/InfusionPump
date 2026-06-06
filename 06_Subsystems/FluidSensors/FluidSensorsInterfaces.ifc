@@ -1,0 +1,76 @@
+use configset InfusionPumpFeatures_Config
+
+hdef interfaceset FluidSensorsInterfaces
+  name "Fluid Sensors Internal Interfaces"
+  description """
+    Interfaces internal to the FluidSensors subsystem: raw analog and digital signals between
+    the ultrasonic air-in-line sensor, the dual pressure transducers, and the optional flow
+    sensor and the subsystem signal-processing logic. These interfaces are distinct from the
+    system-level AirInLineStatus, OcclusionStatus, and ActualFlowRate signals exported to the
+    SafetyMonitor.
+    """
+  owner "Sensors Team"
+  tags "fluid-sensors", "internal-interfaces", "hardware"
+  safetylevel SIL-3
+  allocatedto ref block FluidSensors
+
+  def datatype UltrasonicEchoData
+    name "Ultrasonic Echo Data"
+    description "Raw time-of-flight echo amplitude and phase from the ultrasonic transducer pair (16-bit ADC, 2 MHz sampling)"
+    level subsystem
+
+  def datatype PressureADCData
+    name "Pressure ADC Data"
+    description "Digitised pressure reading from a pressure transducer ADC channel (12-bit, referenced to calibration coefficients, mmHg)"
+    level subsystem
+
+  def datatype FlowPulseData
+    name "Flow Pulse Data"
+    description "Pulse-count and period from the turbine/optical flow sensor used to compute volumetric flow rate (pulses per mL)"
+    level subsystem
+
+  def datatype SensorHealthData
+    name "Sensor Health Data"
+    description "Composite health word from all sensor sub-blocks: self-test pass/fail, out-of-range flags, and BIT result"
+    level subsystem
+
+  def signal UltrasonicEchoSignal
+    name "Ultrasonic Echo Signal"
+    description "Raw ultrasonic echo stream from SENS_AirDetector to signal-processing logic for bubble detection"
+    owner "Sensors Team"
+    level subsystem
+    requires ref datatype UltrasonicEchoData
+    safetylevel SIL-3
+
+  def signal UpstreamPressureSignal
+    name "Upstream Pressure ADC Signal"
+    description "Digitised upstream line pressure from SENS_PressureSensor upstream transducer channel"
+    owner "Sensors Team"
+    level subsystem
+    requires ref datatype PressureADCData
+    safetylevel SIL-3
+
+  def signal DownstreamPressureSignal
+    name "Downstream Pressure ADC Signal"
+    description "Digitised downstream line pressure from SENS_PressureSensor downstream transducer channel"
+    owner "Sensors Team"
+    level subsystem
+    requires ref datatype PressureADCData
+    safetylevel SIL-3
+
+  def signal FlowPulseSignal
+    name "Flow Pulse Signal"
+    description "Pulse-count signal from SENS_FlowSensor to flow-rate computation logic"
+    owner "Sensors Team"
+    level subsystem
+    requires ref datatype FlowPulseData
+    safetylevel SIL-3
+    when ref config c_FlowSensor
+
+  def signal SensorHealthSignal
+    name "Sensor Health Signal"
+    description "Aggregated sensor health and BIT result exported to the SafetyMonitor"
+    owner "Sensors Team"
+    level subsystem
+    requires ref datatype SensorHealthData
+    safetylevel SIL-3

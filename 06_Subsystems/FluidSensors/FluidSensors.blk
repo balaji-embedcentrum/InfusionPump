@@ -1,0 +1,107 @@
+use block InfusionPump
+use block SENS_AirDetector
+use block SENS_PressureSensor
+use block SENS_FlowSensor
+use interfaceset InfusionPumpInterfaces
+use interfaceset FluidSensorsInterfaces
+use functionset InfusionPumpFunctions
+use requirementset InfusionPumpSystemRequirements
+use featureset InfusionPumpFeatures
+
+hdef block FluidSensors
+  name """Fluid Sensors Subsystem"""
+  description """
+    The fluid-path sensor subsystem of the infusion pump. Provides ultrasonic air-in-line
+    detection, dual-transducer occlusion pressure sensing, and (optionally) independent
+    flow measurement. All three functions produce safety-critical signals consumed by the
+    SafetyMonitor and AlarmManagement functions. Hardware developed under IEC 60601-1 and
+    IEC 60601-2-24; risk management per ISO 14971. Decomposes into three sensor sub-blocks:
+    SENS_AirDetector, SENS_PressureSensor, and SENS_FlowSensor.
+  """
+  designrationale """
+    An ultrasonic clamp-on transducer pair provides non-invasive air-in-line detection with
+    a sensitivity of >=50 uL without fluid contact, meeting IEC 60601-2-24 Annex BB. Dual
+    upstream/downstream pressure transducers enable both upstream occlusion (back-pressure
+    rise) and downstream occlusion (pressure drop) detection, eliminating single-point sensor
+    failures. The optional independent flow sensor provides a separate measurement channel
+    that cross-checks the pump controller delivery, supporting dose-error monitoring and
+    free-flow detection.
+  """
+  owner """Sensors Team"""
+  level subsystem
+  safetylevel SIL-3
+  blocktype component
+  tags "fluid-sensors", "air-in-line", "occlusion", "flow-sensor", "IEC-60601", "ISO-14971"
+  provides ref signal AirInLineStatus
+  provides ref signal OcclusionStatus
+  provides ref signal ActualFlowRate
+  decomposedfrom ref block InfusionPump
+  decomposesto ref block SENS_AirDetector
+  decomposesto ref block SENS_PressureSensor
+  decomposesto ref block SENS_FlowSensor
+  implements ref function AirInLineDetection
+  implements ref function OcclusionDetection
+  implements ref function FlowMonitoring
+  enables ref feature FluidMonitoring
+  derivedfrom ref requirement SYS_REQ_005
+  derivedfrom ref requirement SYS_REQ_007
+
+  def characteristic AirDetectionSensitivity
+    name """Air-in-Line Detection Sensitivity"""
+    description """Minimum single air-bubble volume reliably detected by the ultrasonic sensor"""
+    chartype critical
+    unit """uL"""
+    nominalvalue """50.0"""
+    upperlimit """100.0"""
+    lowerlimit """20.0"""
+    tolerance """5.0"""
+    controlmethod """Calibrated air-bubble injection into IV tubing at nominal flow rates"""
+    measuringequipment """Air-in-line test rig with calibrated syringe injector"""
+    samplingplan """Type test + sample acceptance"""
+    inspectionfrequency """Design validation + batch"""
+    documentreference """IP-SENS-001"""
+
+  def characteristic OcclusionDetectionPressure
+    name """Occlusion Detection Pressure Threshold"""
+    description """Downstream pressure rise that triggers occlusion alarm"""
+    chartype critical
+    unit """mmHg"""
+    nominalvalue """525.0"""
+    upperlimit """775.0"""
+    lowerlimit """300.0"""
+    tolerance """25.0"""
+    controlmethod """Calibrated occlusion test with pressure reference transducer"""
+    measuringequipment """Pressure test rig with calibrated reference"""
+    samplingplan """Type test"""
+    inspectionfrequency """Design validation"""
+    documentreference """IP-SENS-002"""
+
+  def characteristic OcclusionDetectionTime
+    name """Occlusion Detection Response Time"""
+    description """Time from full occlusion to alarm annunciation at maximum rate setting"""
+    chartype critical
+    unit """s"""
+    nominalvalue """15.0"""
+    upperlimit """30.0"""
+    lowerlimit """1.0"""
+    tolerance """2.0"""
+    controlmethod """Timed occlusion test with alarm logging"""
+    measuringequipment """Occlusion test rig + data acquisition"""
+    samplingplan """Type test"""
+    inspectionfrequency """Design validation"""
+    documentreference """IP-SENS-003"""
+
+  def characteristic SubsysFlowMeasurementAccuracy
+    name """Independent Flow Measurement Accuracy"""
+    description """Accuracy of the independent flow sensor relative to commanded rate"""
+    chartype significant
+    unit """percent"""
+    nominalvalue """3.0"""
+    upperlimit """5.0"""
+    lowerlimit """0.0"""
+    tolerance """0.5"""
+    controlmethod """Gravimetric delivery vs. flow-sensor reading across rate range"""
+    measuringequipment """Precision balance + flow sensor data logger"""
+    samplingplan """Type test"""
+    inspectionfrequency """Design validation"""
+    documentreference """IP-SENS-004"""

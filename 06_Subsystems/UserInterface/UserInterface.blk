@@ -1,0 +1,70 @@
+use block InfusionPump
+use block UI_Software
+use block UI_DisplayHardware
+use interfaceset InfusionPumpInterfaces
+use interfaceset UserInterfaceInterfaces
+use functionset InfusionPumpFunctions
+use requirementset InfusionPumpSystemRequirements
+use featureset InfusionPumpFeatures
+
+hdef block UserInterface
+  name """User Interface Subsystem"""
+  description """
+    The infusion pump's clinician-facing subsystem: a colour touchscreen with a tactile keypad,
+    IEC 60601-1-8 visual alarm indicators, and the embedded UI software. Handles all
+    programming input, confirmation of safety-critical entries (IEC 62366-1), and display of
+    infusion status, alarms, and drug-library prompts. Decomposes into the UI software
+    (IEC 62304 Class C) and the display/input hardware (IEC 60601-1).
+  """
+  designrationale """
+    A dedicated UI subsystem separates all human-machine interaction from the control and
+    safety channels. The hardware provides independent visual alarm annunciation so alarm
+    indicators remain operative even when UI software is degraded. Capacitive touch is paired
+    with tactile hard keys for safety-critical confirms, reducing use errors per IEC 62366-1
+    and ISO 14971 risk controls for FM_UI_InputError.
+  """
+  owner """UI Team"""
+  level subsystem
+  safetylevel SIL-2
+  blocktype component
+  tags "ui", "display", "touchscreen", "IEC-62366", "IEC-60601-1-8"
+  needs ref signal PumpStatus
+  provides ref signal UserInput
+  provides ref signal DisplayData
+  decomposedfrom ref block InfusionPump
+  decomposesto ref block UI_Software
+  decomposesto ref block UI_DisplayHardware
+  implements ref function UserInputHandling
+  implements ref function DisplayManagement
+  enables ref feature ClinicianUI
+  derivedfrom ref requirement SYS_REQ_013
+
+  def characteristic DisplayBrightness
+    name """Display Luminance"""
+    description """Minimum screen luminance in clinical lighting per IEC 62366-1 usability"""
+    chartype significant
+    unit """cd/m2"""
+    nominalvalue """300.0"""
+    upperlimit """600.0"""
+    lowerlimit """150.0"""
+    tolerance """20.0"""
+    controlmethod """Photometric measurement at centre and four corners of the display"""
+    measuringequipment """Calibrated photometer (Konica Minolta CS-200)"""
+    samplingplan """Type test + sample acceptance"""
+    inspectionfrequency """Design validation + batch"""
+    documentreference """IP-UI-001"""
+
+  def characteristic TouchResponseTime
+    name """Touch Input Response Time"""
+    description """Latency from touch event to on-screen acknowledgement"""
+    chartype critical
+    unit """ms"""
+    nominalvalue """80.0"""
+    upperlimit """150.0"""
+    lowerlimit """0.0"""
+    tolerance """10.0"""
+    controlmethod """Automated touch latency test with high-speed camera capture"""
+    measuringequipment """Touch-latency test rig + 240 fps camera"""
+    samplingplan """Type test"""
+    inspectionfrequency """Design validation"""
+    documentreference """IP-UI-002"""

@@ -1,0 +1,102 @@
+use hazardanalysis InfusionPumpHazards
+use itemdefinition InfusionPumpIntendedUse
+
+hdef safetygoalset InfusionPumpRiskControls
+  name "Infusion Pump Risk Control Objectives"
+  description """
+    Risk control objectives (top-level safety requirements) derived from the ISO 14971 hazard
+    analysis. Each states the required safe behavior, timing, and traceability to the system
+    safety requirements. The common safe state is to stop infusion and alarm.
+    """
+  owner "Risk Management Lead"
+  tags "ISO-14971", "risk-controls", "Class-C"
+  safetylevel SIL-3
+
+  def safetygoal SO01_PreventOverinfusion
+    name "Prevent Over-Infusion"
+    description """
+      The pump SHALL prevent delivery exceeding the programmed dose/rate; on detected deviation
+      it SHALL stop infusion (safe state) and alarm.
+      """
+    owner "Risk Management Lead"
+    tags "overinfusion", "Class-C"
+    safetylevel SIL-3
+    derivedfrom ref hazard H01_Overinfusion
+    mitigates ref hazard H01_Overinfusion
+    safestate """Infusion stopped (motor halted, set clamped), alarm annunciated."""
+    faulttoleranttime 1000
+    emergencyoperationtime 0
+    allocatedto ref item InfusionPumpIntendedUse
+    leadsto ref requirement SYS_REQ_004
+    leadsto ref requirement SYS_REQ_010
+
+  def safetygoal SO02_PreventAirEmbolism
+    name "Prevent Air Embolism"
+    description """
+      The pump SHALL detect air in the line above the threshold and stop infusion with an alarm
+      before a hazardous air volume is delivered.
+      """
+    owner "Risk Management Lead"
+    tags "air-embolism", "Class-C"
+    safetylevel SIL-3
+    derivedfrom ref hazard H03_AirEmbolism
+    mitigates ref hazard H03_AirEmbolism
+    safestate """Infusion stopped on air detection; air alarm annunciated."""
+    faulttoleranttime 500
+    emergencyoperationtime 0
+    allocatedto ref item InfusionPumpIntendedUse
+    leadsto ref requirement SYS_REQ_005
+
+  def safetygoal SO03_PreventFreeFlow
+    name "Prevent Uncontrolled Free Flow"
+    description """
+      The pump SHALL prevent uncontrolled gravity free-flow at all times the set is loaded or
+      removed.
+      """
+    owner "Risk Management Lead"
+    tags "free-flow", "Class-C"
+    safetylevel SIL-3
+    derivedfrom ref hazard H04_FreeFlow
+    mitigates ref hazard H04_FreeFlow
+    safestate """Anti-free-flow mechanism engaged; flow occluded when not actively pumping."""
+    faulttoleranttime 500
+    emergencyoperationtime 0
+    allocatedto ref item InfusionPumpIntendedUse
+    leadsto ref requirement SYS_REQ_006
+
+  def safetygoal SO04_DetectOcclusion
+    name "Detect Occlusion and Limit Bolus"
+    description """
+      The pump SHALL detect occlusion within the specified time/pressure, alarm, and limit any
+      post-occlusion bolus to a safe volume.
+      """
+    owner "Risk Management Lead"
+    tags "occlusion", "Class-C"
+    safetylevel SIL-3
+    derivedfrom ref hazard H05_Occlusion
+    mitigates ref hazard H05_Occlusion
+    safestate """Infusion stopped on occlusion; alarm; post-occlusion bolus limited."""
+    faulttoleranttime 30000
+    emergencyoperationtime 0
+    allocatedto ref item InfusionPumpIntendedUse
+    leadsto ref requirement SYS_REQ_007
+    leadsto ref requirement SYS_REQ_008
+
+  def safetygoal SO05_EnsureDoseAccuracy
+    name "Ensure Dose Accuracy"
+    description """
+      The pump SHALL maintain delivery accuracy within the specified limits and prevent both
+      over- and under-infusion due to delivery error.
+      """
+    owner "Risk Management Lead"
+    tags "accuracy", "Class-C"
+    safetylevel SIL-3
+    derivedfrom ref hazard H01_Overinfusion
+    derivedfrom ref hazard H02_Underinfusion
+    mitigates ref hazard H02_Underinfusion
+    safestate """On accuracy deviation beyond limits, stop infusion and alarm."""
+    faulttoleranttime 1000
+    emergencyoperationtime 0
+    allocatedto ref item InfusionPumpIntendedUse
+    leadsto ref requirement SYS_REQ_001
+    leadsto ref requirement SYS_REQ_002

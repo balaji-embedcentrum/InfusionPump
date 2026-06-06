@@ -1,0 +1,61 @@
+use requirementset UserInterfaceRequirements
+use block UI_DisplayHardware
+
+hdef requirementset UI_HardwareReqs
+  name "User Interface Hardware Requirements (IEC 60601)"
+  description """
+    Hardware requirements for the UI display and input hardware, refining the
+    UserInterfaceRequirements per IEC 60601-1 and IEC 60601-1-8. Covers the colour display
+    panel, the capacitive touch controller, the tactile keypad, and the visual alarm indicator
+    assembly. Allocated to UI_DisplayHardware.
+    """
+  owner "UI Hardware Team"
+  safetylevel SIL-2
+  level component
+  tags "ui", "hardware-requirements", "IEC-60601", "IEC-60601-1-8"
+
+  def requirement UI_HWREQ_001
+    name "Colour Display Panel"
+    description """The display hardware SHALL incorporate a colour TFT-LCD or OLED panel with a
+minimum active area of 130 mm x 100 mm, minimum resolution of 800 x 600 pixels, and a
+minimum luminance of 150 cd/m2 at full brightness, viewable from a 60-degree cone per
+IEC 62366-1 viewing-angle criteria."""
+    rationale "Realizes UI_REQ_003 at hardware level; panel size and luminance support readability in clinical environments per IEC 62366-1."
+    verificationcriteria "Photometric measurement of luminance at centre and corners; viewing-angle test at 60 degrees; resolution verification."
+    reqtype hardware
+    status approved
+    safetylevel SIL-2
+    level component
+    refinedfrom ref requirement UI_REQ_003
+    allocatedto ref block UI_DisplayHardware
+
+  def requirement UI_HWREQ_002
+    name "Capacitive Touch Controller and Tactile Keypad"
+    description """The display hardware SHALL incorporate a projected-capacitive multi-touch
+controller with a minimum of 5-point simultaneous touch detection and SHALL provide a
+dedicated tactile keypad with a minimum of four hard keys (START, STOP, CONFIRM, SILENCE
+ALARM) with audible and tactile click feedback, operable with clinical gloves."""
+    rationale "Realizes UI_REQ_001 at hardware level; glove-compatible touch and tactile keys support IEC 62366-1 usability under clinical hand-hygiene conditions."
+    verificationcriteria "Touch registration test with standard clinical glove (0.1 mm nitrile); key actuation force and click test; multi-touch point count verification."
+    reqtype hardware
+    status approved
+    safetylevel SIL-2
+    level component
+    refinedfrom ref requirement UI_REQ_001
+    allocatedto ref block UI_DisplayHardware
+
+  def requirement UI_HWREQ_003
+    name "IEC 60601-1-8 Visual Alarm Indicator Assembly"
+    description """The display hardware SHALL provide a dedicated alarm indicator assembly with at
+minimum three independently driven LED indicators (red for high-priority, yellow for
+medium-priority, cyan for low-priority alarms) meeting IEC 60601-1-8 Table 4 colour and
+flash-rate requirements, driven by a hardware path independent of the UI software processor
+so that alarm indication is maintained during UI software failure."""
+    rationale "Realizes UI_REQ_004 at hardware level; hardware-independent alarm indicators are the mitigation for FM_UI_DisplayFault per ISO 14971 risk analysis."
+    verificationcriteria "IEC 60601-1-8 conformance test of colour and flash rates; indicator operation verified with UI software processor halted by fault injection."
+    reqtype hardware
+    status approved
+    safetylevel SIL-2
+    level component
+    refinedfrom ref requirement UI_REQ_004
+    allocatedto ref block UI_DisplayHardware

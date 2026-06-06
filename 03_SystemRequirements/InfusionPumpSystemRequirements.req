@@ -1,0 +1,197 @@
+use functionset InfusionPumpFunctions
+use safetygoalset InfusionPumpRiskControls
+use requirementset UserNeeds
+use requirementset RegulatoryRequirements
+
+hdef requirementset InfusionPumpSystemRequirements
+  name "Infusion Pump System Requirements"
+  description """
+    System-level requirements for the infusion pump, refining the user needs and regulatory
+    requirements. Each is implemented by system functions and, where safety-relevant, meets a
+    risk-control objective from the ISO 14971 risk analysis.
+    """
+  owner "System Engineering Team"
+  safetylevel SIL-3
+  tags "infusion-pump", "system-requirements", "IEC-62304-Class-C"
+
+  def requirement SYS_REQ_001
+    name "Programmable Flow Rate"
+    description "The pump SHALL deliver fluid at a clinician-programmable flow rate over the supported range with the specified accuracy."
+    rationale "Refines accurate fluid delivery."
+    verificationcriteria "Accuracy testing per IEC 60601-2-24 across the rate range."
+    reqtype functional
+    status approved
+    safetylevel SIL-3
+    level system
+    refinedfrom ref requirement UN_001
+    implements ref function InfusionControl
+    meets ref safetygoal SO05_EnsureDoseAccuracy
+
+  def requirement SYS_REQ_002
+    name "Delivery Accuracy"
+    description "The pump SHALL maintain flow-rate accuracy within +/-5% over the operating range per IEC 60601-2-24."
+    rationale "Refines accurate delivery and dose-accuracy control objective."
+    verificationcriteria "Trumpet-curve testing meets the +/-5% accuracy target."
+    reqtype functional
+    status approved
+    safetylevel SIL-3
+    level system
+    refinedfrom ref requirement UN_001
+    refinedfrom ref requirement REG_004
+    implements ref function FlowRateControl
+    meets ref safetygoal SO05_EnsureDoseAccuracy
+
+  def requirement SYS_REQ_003
+    name "Dose Error Reduction"
+    description "The pump SHALL enforce drug-library hard/soft dose limits at programming to prevent dose errors."
+    rationale "Refines prevent-medication-errors."
+    verificationcriteria "DERS limit enforcement tested for representative drugs."
+    reqtype functional
+    status approved
+    safetylevel SIL-3
+    level system
+    refinedfrom ref requirement UN_002
+    implements ref function DrugLibraryManagement
+    meets ref safetygoal SO01_PreventOverinfusion
+
+  def requirement SYS_REQ_004
+    name "Independent Dose Monitoring"
+    description "The pump SHALL independently monitor delivered volume/rate against the programmed value and stop infusion on deviation beyond the limit."
+    rationale "Refines prevent-medication-errors; primary over/under-infusion control."
+    verificationcriteria "Fault injection confirms deviation detection and safe stop."
+    reqtype safety
+    status approved
+    safetylevel SIL-3
+    level system
+    refinedfrom ref requirement UN_002
+    implements ref function DoseErrorMonitoring
+    meets ref safetygoal SO01_PreventOverinfusion
+
+  def requirement SYS_REQ_005
+    name "Air-in-Line Detection"
+    description "The pump SHALL detect air in the line above the threshold and stop infusion with an alarm."
+    rationale "Refines prevent-air-embolism."
+    verificationcriteria "Air-bubble injection confirms detection sensitivity and stop."
+    reqtype safety
+    status approved
+    safetylevel SIL-3
+    level system
+    refinedfrom ref requirement UN_003
+    implements ref function AirInLineDetection
+    meets ref safetygoal SO02_PreventAirEmbolism
+
+  def requirement SYS_REQ_006
+    name "Free-Flow Protection"
+    description "The pump SHALL prevent uncontrolled gravity free-flow when the administration set is loaded or removed."
+    rationale "Refines prevent-free-flow."
+    verificationcriteria "Set load/removal testing confirms anti-free-flow behavior."
+    reqtype safety
+    status approved
+    safetylevel SIL-3
+    level system
+    refinedfrom ref requirement UN_004
+    implements ref function FreeFlowPrevention
+    meets ref safetygoal SO03_PreventFreeFlow
+
+  def requirement SYS_REQ_007
+    name "Occlusion Detection"
+    description "The pump SHALL detect downstream/upstream occlusion within the specified time and pressure and alarm."
+    rationale "Refines detect-occlusion."
+    verificationcriteria "Occlusion testing confirms detection time and alarm pressure."
+    reqtype safety
+    status approved
+    safetylevel SIL-3
+    level system
+    refinedfrom ref requirement UN_005
+    implements ref function OcclusionDetection
+    meets ref safetygoal SO04_DetectOcclusion
+
+  def requirement SYS_REQ_008
+    name "Post-Occlusion Bolus Limit"
+    description "On occlusion clearance, the pump SHALL limit the released bolus to a safe volume."
+    rationale "Refines detect-occlusion; prevents post-occlusion over-delivery."
+    verificationcriteria "Occlusion-release test measures released bolus within limit."
+    reqtype safety
+    status approved
+    safetylevel SIL-3
+    level system
+    refinedfrom ref requirement UN_005
+    implements ref function OcclusionDetection
+    meets ref safetygoal SO01_PreventOverinfusion
+
+  def requirement SYS_REQ_009
+    name "Prioritized Alarm System"
+    description "The pump SHALL provide a prioritized audible/visual alarm system per IEC 60601-1-8."
+    rationale "Refines clear-alarms requirement."
+    verificationcriteria "Alarm conformance per IEC 60601-1-8."
+    reqtype functional
+    status approved
+    safetylevel SIL-3
+    level system
+    refinedfrom ref requirement UN_006
+    refinedfrom ref requirement REG_005
+    implements ref function AlarmManagement
+    meets ref safetygoal SO04_DetectOcclusion
+
+  def requirement SYS_REQ_010
+    name "Safe State on Fault"
+    description "On any safety-relevant fault, the pump SHALL stop infusion (safe state) within the specified time and alarm."
+    rationale "Refines accurate delivery and prevent-harm objectives; the common safe state."
+    verificationcriteria "Fault injection confirms safe stop within the time limit."
+    reqtype safety
+    status approved
+    safetylevel SIL-3
+    level system
+    refinedfrom ref requirement UN_001
+    implements ref function SafeStateControl
+    meets ref safetygoal SO01_PreventOverinfusion
+    meets ref safetygoal SO02_PreventAirEmbolism
+
+  def requirement SYS_REQ_011
+    name "Battery Backup and Transfer"
+    description "The pump SHALL continue operation on internal battery on mains loss with seamless transfer."
+    rationale "Refines continuity-of-therapy."
+    verificationcriteria "Mains-loss transfer and battery run-time testing."
+    reqtype functional
+    status approved
+    safetylevel SIL-2
+    level system
+    refinedfrom ref requirement UN_007
+    implements ref function PowerSupplyManagement
+
+  def requirement SYS_REQ_012
+    name "Connectivity and Auto-Programming"
+    description "The pump SHALL support secure connectivity for drug-library updates, auto-programming, and EHR documentation."
+    rationale "Refines connected-workflow."
+    verificationcriteria "Connectivity, auto-programming, and EHR tests."
+    reqtype interface
+    status approved
+    safetylevel SIL-2
+    level system
+    refinedfrom ref requirement UN_008
+    implements ref function NetworkCommunication
+    when ref config c_Connectivity
+
+  def requirement SYS_REQ_013
+    name "Usable Programming Interface"
+    description "The pump user interface SHALL minimize use errors per IEC 62366-1 with confirmation of safety-critical entries."
+    rationale "Refines safe-and-usable-operation."
+    verificationcriteria "Summative usability validation per IEC 62366-1."
+    reqtype functional
+    status approved
+    safetylevel SIL-3
+    level system
+    refinedfrom ref requirement UN_009
+    refinedfrom ref requirement REG_006
+    implements ref function UserInputHandling
+
+  def requirement SYS_REQ_014
+    name "Electrical Safety and EMC"
+    description "The pump SHALL meet IEC 60601-1 electrical safety and IEC 60601-1-2 EMC."
+    rationale "Refines regulatory electrical-safety requirements."
+    verificationcriteria "IEC 60601-1 and 60601-1-2 test reports."
+    reqtype compliance
+    status approved
+    safetylevel SIL-2
+    level system
+    refinedfrom ref requirement REG_003

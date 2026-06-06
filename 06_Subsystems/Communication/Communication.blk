@@ -1,0 +1,74 @@
+use block InfusionPump
+use block COM_Software
+use block COM_Module
+use interfaceset InfusionPumpInterfaces
+use interfaceset CommunicationInterfaces
+use functionset InfusionPumpFunctions
+use requirementset InfusionPumpSystemRequirements
+use featureset InfusionPumpFeatures
+use configset InfusionPumpFeatures_Config
+
+hdef block Communication
+  name """Communication Subsystem"""
+  description """
+    The infusion pump's drug-library / DERS management and hospital network connectivity
+    subsystem. Maintains the drug library with hard and soft dose limits (DoseErrorReduction),
+    delivers the DoseLimits signal to the PumpController, receives signed library updates and
+    auto-programming orders from the hospital network over secure Wi-Fi (IEC 80001-1), and
+    reports PumpStatus to the EHR. Developed to IEC 62304 Class C (drug-library software) with
+    IEC 60601-1 / IEC 60601-1-2 (EMC) hardware compliance. Decomposes into COM_Software and
+    COM_Module.
+  """
+  designrationale """
+    Drug-library enforcement is a primary dose-error reduction barrier (IEC 62304 Class C).
+    Network connectivity is optional (variant-gated) but, when present, uses TLS 1.3 and signed
+    library manifests so that a corrupted or spoofed library cannot bypass hard dose limits.
+    The hardware Wi-Fi module is physically separate from safety-critical paths, limiting EMI
+    coupling and simplifying IEC 80001-1 network-risk management.
+  """
+  owner """Clinical Software Team"""
+  level subsystem
+  safetylevel SIL-3
+  blocktype component
+  tags "communication", "drug-library", "DERS", "connectivity", "IEC-80001", "Class-C"
+  needs ref signal PumpStatus
+  provides ref signal DoseLimits
+  provides ref operation DrugLibraryOp
+  decomposedfrom ref block InfusionPump
+  decomposesto ref block COM_Software
+  decomposesto ref block COM_Module
+  implements ref function DrugLibraryManagement
+  implements ref function NetworkCommunication
+  enables ref feature DoseErrorReduction
+  derivedfrom ref requirement SYS_REQ_003
+  derivedfrom ref requirement SYS_REQ_012
+
+  def characteristic LibraryUpdateLatency
+    name """Drug-Library Update Latency"""
+    description """Maximum time from receipt of a signed library file to active enforcement of new limits"""
+    chartype critical
+    unit """s"""
+    nominalvalue """10.0"""
+    upperlimit """30.0"""
+    lowerlimit """1.0"""
+    tolerance """2.0"""
+    controlmethod """Timed library-update integration test"""
+    measuringequipment """Test harness with timestamps"""
+    samplingplan """Type test"""
+    inspectionfrequency """Design validation"""
+    documentreference """IP-COM-001"""
+
+  def characteristic NetworkRoundTripLatency
+    name """Network Round-Trip Latency"""
+    description """Round-trip latency for an HL7 auto-programming message over Wi-Fi"""
+    chartype significant
+    unit """ms"""
+    nominalvalue """200.0"""
+    upperlimit """500.0"""
+    lowerlimit """50.0"""
+    tolerance """50.0"""
+    controlmethod """Network message timing test in representative hospital RF environment"""
+    measuringequipment """Network analyzer / timestamp logging"""
+    samplingplan """Type test"""
+    inspectionfrequency """Design validation"""
+    documentreference """IP-COM-002"""

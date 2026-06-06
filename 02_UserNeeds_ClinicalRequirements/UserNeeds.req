@@ -1,0 +1,111 @@
+hdef requirementset UserNeeds
+  name "User Needs and Clinical Requirements — Infusion Pump"
+  description """
+    Clinical user needs and stakeholder requirements for the infusion pump, captured as the
+    top of the design-input chain (FDA Design Controls / IEC 62366 use specification). Every
+    system requirement refines one or more of these via 'refinedfrom'.
+    """
+  owner "Clinical Affairs"
+  tags "user-needs", "clinical", "stakeholder", "design-input"
+  safetylevel SIL-3
+  level product
+
+  def requirement UN_001
+    name "Accurate Fluid Delivery"
+    description "The clinician needs the pump to deliver the prescribed fluid/medication at the programmed rate and volume accurately."
+    rationale "Core clinical purpose; delivery accuracy directly affects therapy and patient safety."
+    verificationcriteria "Delivery accuracy demonstrated per IEC 60601-2-24 trumpet curves."
+    reqtype stakeholder
+    status approved
+    safetylevel SIL-3
+    level product
+
+  def requirement UN_002
+    name "Prevent Medication Errors"
+    description "The clinician needs the pump to help prevent programming and dose errors (wrong rate, wrong dose)."
+    rationale "Programming errors are a leading cause of infusion-related harm."
+    verificationcriteria "Drug-library (DERS) limit enforcement demonstrated; usability validation per IEC 62366."
+    reqtype stakeholder
+    status approved
+    safetylevel SIL-3
+    level product
+
+  def requirement UN_003
+    name "Prevent Air Embolism"
+    description "The patient needs protection from infusion of air (air embolism)."
+    rationale "Air embolism is a potentially fatal infusion hazard."
+    verificationcriteria "Air-in-line detection and alarm demonstrated to the specified sensitivity."
+    reqtype stakeholder
+    status approved
+    safetylevel SIL-3
+    level product
+
+  def requirement UN_004
+    name "Prevent Uncontrolled (Free) Flow"
+    description "The patient needs protection from uncontrolled gravity free-flow of fluid."
+    rationale "Free-flow can deliver a dangerous bolus; a recognized infusion hazard."
+    verificationcriteria "Anti-free-flow behavior demonstrated on set load/removal."
+    reqtype stakeholder
+    status approved
+    safetylevel SIL-3
+    level product
+
+  def requirement UN_005
+    name "Detect Occlusion and Delays"
+    description "The clinician needs timely detection and alarm of line occlusion and interruption of therapy."
+    rationale "Undetected occlusion delays therapy and can cause a post-occlusion bolus."
+    verificationcriteria "Occlusion detection time and alarm pressure demonstrated."
+    reqtype stakeholder
+    status approved
+    safetylevel SIL-3
+    level product
+
+  def requirement UN_006
+    name "Clear Alarms and Status"
+    description "The clinician needs clear, prioritized alarms and unambiguous status information."
+    rationale "Alarm clarity and prioritization are essential for safe response (IEC 60601-1-8)."
+    verificationcriteria "Alarm system conformance to IEC 60601-1-8; usability validation."
+    reqtype stakeholder
+    status approved
+    safetylevel SIL-3
+    level product
+
+  def requirement UN_007
+    name "Continuity of Therapy"
+    description "The clinician needs continuity of infusion across mains interruption and patient transport."
+    rationale "Battery operation ensures uninterrupted therapy during transport / power loss."
+    verificationcriteria "Battery run-time and mains-transfer testing."
+    reqtype stakeholder
+    status approved
+    safetylevel SIL-2
+    level product
+
+  def requirement UN_008
+    name "Connected Workflow"
+    description "The clinician/hospital needs (optionally) connected workflows: drug-library updates, auto-programming, and EHR documentation."
+    rationale "Connectivity reduces manual entry and improves documentation."
+    verificationcriteria "Connectivity, auto-programming, and EHR integration tested."
+    reqtype stakeholder
+    status approved
+    safetylevel SIL-2
+    level product
+
+  def requirement UN_009
+    name "Safe and Usable Operation"
+    description "The clinician needs the pump to be safe and usable, minimizing use errors per IEC 62366."
+    rationale "Usability engineering is required for safe medical-device operation."
+    verificationcriteria "Usability validation (formative + summative) per IEC 62366-1."
+    reqtype stakeholder
+    status approved
+    safetylevel SIL-3
+    level product
+
+  def requirement UN_010
+    name "Product Variant Coverage"
+    description "The provider needs a pump platform covering ICU syringe, ward large-volume, and ambulatory use from one family."
+    rationale "Platform reuse reduces training and inventory across care settings."
+    verificationcriteria "Variant configurations validated for each care setting."
+    reqtype stakeholder
+    status approved
+    safetylevel SIL-3
+    level product

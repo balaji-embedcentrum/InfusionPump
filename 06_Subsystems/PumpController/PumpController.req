@@ -1,0 +1,67 @@
+use functionset InfusionPumpFunctions
+use requirementset InfusionPumpSystemRequirements
+use block PumpController
+
+hdef requirementset PumpControllerRequirements
+  name "Pump Controller Subsystem Requirements"
+  description """
+    Subsystem-level requirements for the pump controller, refining the infusion pump system
+    requirements and allocated to the PumpController. Further refined by IEC 62304 software and
+    IEC 60601 hardware requirements.
+    """
+  owner "Controls Team"
+  safetylevel SIL-3
+  level subsystem
+  tags "controller", "subsystem-requirements", "Class-C"
+
+  def requirement CTRL_REQ_001
+    name "Dose Rate Calculation"
+    description "The controller SHALL compute the flow rate from the programmed dose, concentration, and patient weight within drug-library limits."
+    rationale "Refines programmable flow-rate and DERS requirements."
+    verificationcriteria "Unit/integration test of rate calculation across representative orders."
+    reqtype functional
+    status approved
+    safetylevel SIL-3
+    level subsystem
+    refinedfrom ref requirement SYS_REQ_001
+    implements ref function DoseRateCalculation
+    allocatedto ref block PumpController
+
+  def requirement CTRL_REQ_002
+    name "Closed-Loop Flow Control"
+    description "The controller SHALL control the pump motor to achieve the commanded flow rate within +/-5%."
+    rationale "Refines delivery-accuracy requirement."
+    verificationcriteria "Delivery accuracy bench test per IEC 60601-2-24."
+    reqtype functional
+    status approved
+    safetylevel SIL-3
+    level subsystem
+    refinedfrom ref requirement SYS_REQ_002
+    implements ref function FlowRateControl
+    allocatedto ref block PumpController
+
+  def requirement CTRL_REQ_003
+    name "Delivery State Reporting"
+    description "The controller SHALL report delivered volume and rate for the independent dose monitor."
+    rationale "Enables independent dose monitoring."
+    verificationcriteria "Verify delivered-volume reporting accuracy and update rate."
+    reqtype functional
+    status approved
+    safetylevel SIL-3
+    level subsystem
+    refinedfrom ref requirement SYS_REQ_004
+    implements ref function InfusionControl
+    allocatedto ref block PumpController
+
+  def requirement CTRL_REQ_004
+    name "Controller Self-Test"
+    description "The controller SHALL perform power-up and continuous self-test and report health."
+    rationale "Supports safe operation and fault detection."
+    verificationcriteria "Self-test coverage analysis and fault injection."
+    reqtype functional
+    status approved
+    safetylevel SIL-3
+    level subsystem
+    refinedfrom ref requirement SYS_REQ_010
+    implements ref function InfusionControl
+    allocatedto ref block PumpController
